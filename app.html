@@ -1,0 +1,50 @@
+<!DOCTYPE html>
+<html lang="ur">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>RAAZ - راز</title>
+<style>
+body {
+  background: #101827;
+  color: white;
+  font-family: Arial, sans-serif;
+  text-align: center;
+  padding: 20px;
+}
+h1 { color: #20d6a0; }
+input {
+  padding: 13px;
+  width: 90%;
+  margin: 8px;
+  border-radius: 8px;
+  border: none;
+}
+button {
+  padding: 12px 25px;
+  background: #20d6a0;
+  border: none;
+  border-radius: 8px;
+  font-weight: bold;
+}
+</style>
+</head>
+<body>
+<h1>RAAZ راز</h1>
+<h3>Private Messaging</h3>
+<input id="name" placeholder="Your Name">
+<input id="message" placeholder="Write your message">
+<button onclick="sendMessage()">Send</button>
+<div id="chat"></div>
+<script>
+function sendMessage() {
+  let name = document.getElementById("name").value;
+  let msg = document.getElementById("message").value;
+  if (!name || !msg) return;
+  document.getElementById("chat").innerHTML +=
+    "<p><b>" + name + ":</b> " + msg + "</p>";
+  document.getElementById("message").value = "";
+}
+</script>
+</body>
+</html>
