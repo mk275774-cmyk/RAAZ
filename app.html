@@ -5,39 +5,38 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>RAAZ by Malik</title>
-
 <link rel="manifest" href="./manifest.json">
-<link rel="icon" href="./icon-192.png" type="image/png">
+<link rel="icon" href="./icon-192.png">
 <link rel="apple-touch-icon" href="./icon-192.png">
 <meta name="theme-color" content="#101827">
-<meta name="mobile-web-app-capable" content="yes">
-<meta name="apple-mobile-web-app-capable" content="yes">
-<meta name="apple-mobile-web-app-title" content="RAAZ">
 
 <style>
 *{box-sizing:border-box}
 body{font-family:Arial;background:#101827;color:white;margin:0;padding:20px}
-h1{text-align:center;color:#53d6c5;margin-bottom:5px}
-.subtitle{text-align:center;color:#b8c7d9;margin-top:0}
-#name,#message{width:100%;padding:14px;margin:8px 0;border:0;border-radius:8px;font-size:16px}
-button{width:100%;padding:14px;background:#53d6c5;border:0;border-radius:8px;font-size:17px;font-weight:bold}
+h1{text-align:center;color:#53d6c5}
+.subtitle{text-align:center;color:#b8c7d9}
+input{width:100%;padding:14px;margin:8px 0;border:0;border-radius:8px;font-size:16px}
+button{width:100%;padding:14px;background:#53d6c5;border:0;border-radius:8px;font-size:17px;font-weight:bold;margin-top:5px}
 #messages{margin-top:20px}
 .msg{background:#243449;padding:12px;margin:8px 0;border-radius:8px;overflow-wrap:anywhere}
 small{color:#53d6c5}
-.footer{text-align:center;color:#8293a8;font-size:12px;margin-top:25px}
+#status{text-align:center;color:#53d6c5;margin:12px}
 </style>
 </head>
-
 <body>
+
 <h1>RAAZ راز</h1>
 <p class="subtitle">Private Messaging • by Malik</p>
 
 <input id="name" placeholder="Your name">
-<div id="messages">Connecting...</div>
+<input id="room" placeholder="Enter Room Code">
+<button id="join">Join Room</button>
+
+<div id="status">Connecting...</div>
+<div id="messages">Join a room to start chatting.</div>
+
 <input id="message" placeholder="Write your message">
 <button id="send">Send Message</button>
-
-<p class="footer">RAAZ by Malik</p>
 
 <script type="module">
 import { initializeApp } from "https://www.gstatic.com/firebasejs/13.4.0/firebase-app.js";
@@ -59,46 +58,98 @@ const auth = getAuth(app);
 const db = getFirestore(app);
 
 const name = document.getElementById("name");
+const room = document.getElementById("room");
 const message = document.getElementById("message");
 const messages = document.getElementById("messages");
+const status = document.getElementById("status");
+const join = document.getElementById("join");
 const send = document.getElementById("send");
 
 name.value = localStorage.getItem("raazName") || "";
 
+let currentRoom = "";
+let stopListening = null;
+
 signInAnonymously(auth).then(() => {
-  const q = query(collection(db,"messages"),orderBy("createdAt"));
-  onSnapshot(q, snapshot => {
+  status.textContent = "Connected";
+}).catch(error => {
+  status.textContent = "Connection error: " + error.message;
+});
+
+join.onclick = () => {
+  const code = room.value.trim();
+
+  if (!code) {
+    alert("Enter a Room Code");
+    return;
+  }
+
+  if (!auth.currentUser) {
+    alert("Please wait for connection");
+    return;
+  }
+
+  if (stopListening) stopListening();
+
+  currentRoom = code;
+  localStorage.setItem("raazName", name.value.trim());
+
+  messages.textContent = "Loading messages...";
+  status.textContent = "Room: " + currentRoom;
+
+  const q = query(
+    collection(db, "rooms", currentRoom, "messages"),
+    orderBy("createdAt")
+  );
+
+  stopListening = onSnapshot(q, snapshot => {
     messages.innerHTML = "";
+
     snapshot.forEach(doc => {
       const data = doc.data();
       const div = document.createElement("div");
       div.className = "msg";
+
       const sender = document.createElement("small");
       sender.textContent = data.name || "User";
+
       const content = document.createElement("div");
       content.textContent = data.text || "";
-      div.append(sender,content);
+
+      div.append(sender, content);
       messages.appendChild(div);
     });
+
+    if (snapshot.empty) {
+      messages.textContent = "No messages yet. Start chatting!";
+    }
   }, error => {
     messages.textContent = "Error: " + error.message;
   });
-}).catch(error => {
-  messages.textContent = "Connection error: " + error.message;
-});
+};
 
 send.onclick = async () => {
-  if (!auth.currentUser) return alert("Connecting. Please wait.");
-  if (!name.value.trim() || !message.value.trim()) {
-    return alert("Enter your name and message");
+  if (!currentRoom) {
+    alert("Join a room first");
+    return;
   }
+
+  if (!name.value.trim() || !message.value.trim()) {
+    alert("Enter your name and message");
+    return;
+  }
+
   try {
-    localStorage.setItem("raazName",name.value.trim());
-    await addDoc(collection(db,"messages"),{
-      name:name.value.trim(),
-      text:message.value.trim(),
-      createdAt:serverTimestamp()
-    });
+    await addDoc(
+      collection(db, "rooms", currentRoom, "messages"),
+      {
+        name: name.value.trim(),
+        text: message.value.trim(),
+        createdAt: serverTimestamp()
+      }
+    );
+
+    localStorage.setItem("raazName", name.value.trim());
     message.value = "";
   } catch(error) {
     alert("Message failed: " + error.message);
@@ -108,7 +159,7 @@ send.onclick = async () => {
 if ("serviceWorker" in navigator) {
   window.addEventListener("load", () => {
     navigator.serviceWorker.register("./service-worker.js")
-      .catch(error => console.error("Service Worker:", error));
+      .catch(error => console.error(error));
   });
 }
 </script>
