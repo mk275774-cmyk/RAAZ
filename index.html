@@ -50,8 +50,9 @@ button.ghost{background:#ffffff12;border:1px solid #ffffff20;color:white;box-sha
 #dashUsername{color:#d6a7ff!important;margin-top:0}
 #chatsPanel,#peoplePanel{min-width:0}
 #chatList{display:flex;flex-direction:column;gap:10px}
-.person,.chatItem{padding:14px;background:linear-gradient(120deg,#38236f,#25194f);border:1px solid #ffffff16;border-radius:17px;margin:8px 0;overflow:hidden}
-.person button,.chatItem button{margin-top:8px}
+.person,.chatItem{padding:14px;background:linear-gradient(120deg,#38236f,#25194f);border:1px solid #ffffff16;border-radius:17px;margin:8px 0;overflow:hidden;display:grid;grid-template-columns:minmax(0,1fr) auto;align-items:center;gap:12px}
+.person strong,.chatItem strong{min-width:0;overflow-wrap:anywhere;line-height:1.4}
+.person button,.chatItem button{margin:0;max-width:100%;white-space:nowrap;flex-shrink:0}
 #chatSection{grid-column:1/-1;padding:0;overflow:hidden;background:linear-gradient(155deg,#21144e,#160f39);border:1px solid #ffffff20}
 #chatSection .chatTop{display:flex;align-items:center;gap:12px;padding:16px 18px;background:linear-gradient(100deg,#45218d,#29206a 60%,#42205f);border-bottom:1px solid #ffffff1c}
 #chatTitle{margin:0;font-size:17px}
@@ -85,8 +86,18 @@ button.ghost{background:#ffffff12;border:1px solid #ffffff20;color:white;box-sha
  #dashboard{display:block}
  #dashboard>.card:first-child{margin-top:8px}
  #chatSection{margin-top:12px}
- #messages{height:55vh;min-height:270px}
+ #dashboard.chat-mode{display:block}
+ #dashboard.chat-mode>section:not(#chatSection),#dashboard.chat-mode>#message{display:none!important}
+ #dashboard.chat-mode>#chatSection{display:block!important;margin:0;min-height:calc(100dvh - 16px);border-radius:20px}
+ #dashboard.chat-mode #messages{height:calc(100dvh - 172px);min-height:240px}
+ .chatItem,.person{grid-template-columns:minmax(0,1fr) auto;gap:8px;padding:12px}
+ .chatItem button,.person button{padding:11px 12px;font-size:13px}
 }
+body.chat-open>header{display:none}
+body.chat-open main{padding-top:8px;padding-bottom:12px}
+#dashboard.chat-mode{display:block}
+#dashboard.chat-mode>section:not(#chatSection),#dashboard.chat-mode>#message{display:none!important}
+#dashboard.chat-mode>#chatSection{display:block!important;margin:0;width:100%;}
 @media(min-width:761px){
  #dashboard>.card:first-child{display:flex;align-items:center;gap:18px;flex-wrap:wrap}
  #dashboard>.card:first-child h2{width:100%;margin-bottom:0}
@@ -349,6 +360,8 @@ function openChat(chatId,otherProfile,otherUid){
  activeChat=chatId;
  activeOther={...otherProfile,uid:otherUid};
  $("chatSection").classList.remove("hidden");
+ document.body.classList.add("chat-open");
+ $("dashboard").classList.add("chat-mode");
  $("chatTitle").textContent=otherProfile.name+" (@"+otherProfile.username+")";
  $("messages").innerHTML="";
  const messagesRef=collection(db,"chats",chatId,"messages");
@@ -388,6 +401,8 @@ $("closeChat").onclick=()=>{
  if(messageListener){messageListener();messageListener=null;}
  activeChat=null;activeOther=null;
  $("chatSection").classList.add("hidden");
+ $("dashboard").classList.remove("chat-mode");
+ document.body.classList.remove("chat-open");
 };
 
 // My chats
