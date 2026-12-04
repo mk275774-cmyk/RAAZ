@@ -6,39 +6,39 @@
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <meta name="theme-color" content="#10152f">
 <meta name="description" content="RAAZ Private Messaging App">
-
-<title>RAAZ - Private Messaging</title>
-
 <link rel="manifest" href="./manifest.json">
-<link rel="icon" href="./icon-192.png" type="image/png">
-<link rel="apple-touch-icon" href="./icon-192.png">
+<link rel="icon" href="./icon-192.png">
+<title>RAAZ - Private Chat</title>
 
 <style>
 *{box-sizing:border-box}
 body{margin:0;background:#10152f;color:white;font-family:Arial,sans-serif}
-header{background:#1d2443;padding:20px;text-align:center;border-bottom:1px solid #465273}
-header h1{margin:0;color:#55e5d0;font-size:34px;letter-spacing:4px}
-header p{margin:5px;color:#bdc7df}
-main{max-width:480px;margin:auto;padding:18px}
-.card{background:#1d2443;border:1px solid #414b70;border-radius:17px;padding:20px;margin:14px 0}
+header{background:#1d2443;padding:18px;text-align:center;border-bottom:1px solid #465273}
+header h1{margin:0;color:#55e5d0;font-size:32px;letter-spacing:4px}
+main{max-width:480px;margin:auto;padding:15px}
+.card{background:#1d2443;border:1px solid #414b70;border-radius:15px;padding:17px;margin:13px 0}
 h2{color:#55e5d0}
-input{width:100%;padding:14px;margin:8px 0;border-radius:9px;border:1px solid #566487;background:#111a35;color:white;font-size:16px}
-button{width:100%;padding:14px;margin:7px 0;border:0;border-radius:9px;background:#55e5d0;color:#14213a;font-size:16px;font-weight:bold;cursor:pointer}
+input{width:100%;padding:13px;margin:7px 0;border-radius:9px;border:1px solid #566487;background:#111a35;color:white;font-size:16px}
+button{width:100%;padding:13px;margin:6px 0;border:0;border-radius:9px;background:#55e5d0;color:#14213a;font-size:16px;font-weight:bold}
 button.secondary{background:#344265;color:white}
 button:disabled{opacity:.5}
-.menu{display:grid;grid-template-columns:1fr 1fr;gap:12px}
-.menu button{min-height:90px;font-size:16px}
-.small{color:#bdc7df;font-size:13px}
 .hidden{display:none!important}
-#message{padding:10px;text-align:center;overflow-wrap:anywhere}
-#recaptcha-container{display:flex;justify-content:center;margin:12px}
-#chatMessages{height:230px;overflow-y:auto;background:#111a35;border-radius:10px;padding:12px;text-align:left}
-.msg{background:#344265;padding:10px;border-radius:9px;margin:8px 0;overflow-wrap:anywhere}
+.small{font-size:13px;color:#bdc7df}
+#message{text-align:center;padding:10px;overflow-wrap:anywhere}
+.person,.chatItem{padding:12px;background:#111a35;border-radius:9px;margin:8px 0}
+.person button,.chatItem button{margin-top:8px}
+#messages{height:320px;overflow-y:auto;background:#111a35;padding:10px;border-radius:10px}
+.msg{padding:10px;margin:8px 0;border-radius:10px;background:#344265;max-width:85%;overflow-wrap:anywhere}
+.mine{margin-left:auto;background:#176b65}
+.msg small{display:block;color:#c7d8e8;font-size:11px;margin-top:5px}
+#chatInput{margin-top:10px}
+.row{display:flex;gap:7px}
+.row input{flex:1;min-width:0}
+.row button{width:95px;flex-shrink:0}
 </style>
 </head>
 
 <body>
-
 <header>
 <h1>RAAZ</h1>
 <p>Your Private World</p>
@@ -46,80 +46,50 @@ button:disabled{opacity:.5}
 
 <main>
 
-<button id="installApp" class="hidden">Install RAAZ App</button>
-
-<section id="loginSection" class="card">
-<h2>Phone Login</h2>
-<input id="phone" type="tel" placeholder="+12345678900">
-<div id="recaptcha-container"></div>
-<button id="sendOTP">Send OTP</button>
-
-<div id="otpSection" class="hidden">
-<input id="otp" inputmode="numeric" maxlength="6" placeholder="Enter OTP">
-<button id="verifyOTP">Verify & Login</button>
-</div>
+<section id="loading" class="card">
+<h2>RAAZ Demo</h2>
+<p>Connecting securely...</p>
 </section>
 
 <section id="profileSection" class="card hidden">
-<h2>Create Your Profile</h2>
+<h2>Create Demo Profile</h2>
+<p class="small">Choose your own name and username.</p>
 <input id="fullName" maxlength="40" placeholder="Your Name">
 <input id="username" maxlength="20" placeholder="Username e.g. malik123">
-<button id="saveProfile">Create Profile</button>
+<button id="createProfile">Create Profile</button>
 </section>
 
 <section id="dashboard" class="hidden">
-
 <div class="card">
 <h2>Welcome to RAAZ</h2>
 <p id="dashName"></p>
 <p id="dashUsername" style="color:#55e5d0"></p>
+<button class="secondary" id="logoutButton">Reset Demo Account</button>
 </div>
 
-<div class="menu">
-<button onclick="openPage('profilePage')">👤<br>My Profile</button>
-<button onclick="openPage('findPage')">🔍<br>Find People</button>
-<button onclick="openPage('chatsPage')">💬<br>Chats</button>
-<button onclick="openPage('callsPage')">📞<br>Audio Call</button>
-<button onclick="openPage('callsPage')">📹<br>Video Call</button>
-<button onclick="openPage('settingsPage')">⚙️<br>Settings</button>
-</div>
-
-<section id="profilePage" class="card hidden">
-<h2>My Profile</h2>
-<p id="profileName"></p>
-<p id="profileUsername" style="color:#55e5d0"></p>
-<button class="secondary" onclick="openPage('dashboardHome')">Back</button>
-</section>
-
-<section id="findPage" class="card hidden">
+<div class="card">
 <h2>Find People</h2>
 <input id="searchUsername" placeholder="Enter username">
-<button id="searchButton">Search</button>
+<button id="searchButton">Search User</button>
 <div id="searchResult"></div>
-<button class="secondary" onclick="openPage('dashboardHome')">Back</button>
-</section>
+</div>
 
-<section id="chatsPage" class="card hidden">
-<h2>Chats</h2>
-<p class="small">Your private conversations will appear here.</p>
-<button class="secondary" onclick="openPage('dashboardHome')">Back</button>
-</section>
+<div class="card">
+<h2>My Chats</h2>
+<div id="chatList">
+<p class="small">Your conversations will appear here.</p>
+</div>
+</div>
 
-<section id="callsPage" class="card hidden">
-<h2>Calls</h2>
-<p>Audio and Video Calling</p>
-<p class="small">Calling feature is under development.</p>
-<button class="secondary" onclick="openPage('dashboardHome')">Back</button>
+<section id="chatSection" class="card hidden">
+<h2 id="chatTitle">Chat</h2>
+<div id="messages"></div>
+<div class="row">
+<input id="chatInput" maxlength="3000" placeholder="Write a message...">
+<button id="sendButton">Send</button>
+</div>
+<button class="secondary" id="closeChat">Close Chat</button>
 </section>
-
-<section id="settingsPage" class="card hidden">
-<h2>Settings</h2>
-<p>RAAZ Account Settings</p>
-<button id="logoutButton">Logout</button>
-<button class="secondary" onclick="openPage('dashboardHome')">Back</button>
-</section>
-
-<div id="dashboardHome"></div>
 </section>
 
 <div id="message"></div>
@@ -128,12 +98,12 @@ button:disabled{opacity:.5}
 
 <script type="module">
 
-import {initializeApp} from "https://www.gstatic.com/firebasejs/13.4.0/firebase-app.js";
+import {initializeApp}
+from "https://www.gstatic.com/firebasejs/13.4.0/firebase-app.js";
 
 import {
 getAuth,
-RecaptchaVerifier,
-signInWithPhoneNumber,
+signInAnonymously,
 onAuthStateChanged,
 signOut
 } from "https://www.gstatic.com/firebasejs/13.4.0/firebase-auth.js";
@@ -142,7 +112,14 @@ import {
 getFirestore,
 doc,
 getDoc,
-runTransaction
+runTransaction,
+collection,
+addDoc,
+setDoc,
+query,
+where,
+onSnapshot,
+serverTimestamp
 } from "https://www.gstatic.com/firebasejs/13.4.0/firebase-firestore.js";
 
 
@@ -161,261 +138,147 @@ const db=getFirestore(app);
 
 const $=id=>document.getElementById(id);
 
-let verifier=null;
-let confirmation=null;
+let currentUser=null;
 let currentProfile=null;
+let activeChat=null;
+let messageListener=null;
+let chatListener=null;
+let starting=false;
 
-
-function message(t,error=false){
-$("message").textContent=t;
+function showMessage(text,error=false){
+$("message").textContent=text;
 $("message").style.color=error?"#ff9292":"#55e5d0";
 }
 
+function showDashboard(profile){
+currentProfile=profile;
 
-window.openPage=(id)=>{
-[
-"profilePage",
-"findPage",
-"chatsPage",
-"callsPage",
-"settingsPage"
-].forEach(x=>$(x).classList.add("hidden"));
+$("loading").classList.add("hidden");
+$("profileSection").classList.add("hidden");
+$("dashboard").classList.remove("hidden");
 
-if(id!=="dashboardHome"){
-$(id).classList.remove("hidden");
+$("dashName").textContent=profile.name;
+$("dashUsername").textContent="@"+profile.username;
 }
-};
 
+async function loadUser(user){
+currentUser=user;
 
-// PWA SERVICE WORKER REGISTRATION
+$("loading").classList.add("hidden");
 
-if("serviceWorker" in navigator){
-window.addEventListener("load",async()=>{
 try{
-await navigator.serviceWorker.register("./service-worker.js",{scope:"./"});
-console.log("RAAZ Service Worker registered");
-}catch(error){
-console.error("Service Worker error:",error);
+const snap=await getDoc(doc(db,"users",user.uid));
+
+if(snap.exists()){
+showDashboard(snap.data());
+listenChats();
+}else{
+$("profileSection").classList.remove("hidden");
 }
-});
+}catch(e){
+showMessage("Profile error: "+e.message,true);
 }
-
-
-// INSTALL APP BUTTON
-
-let deferredPrompt=null;
-
-window.addEventListener("beforeinstallprompt",event=>{
-event.preventDefault();
-deferredPrompt=event;
-$("installApp").classList.remove("hidden");
-});
-
-$("installApp").onclick=async()=>{
-if(!deferredPrompt)return;
-
-deferredPrompt.prompt();
-
-const result=await deferredPrompt.userChoice;
-
-if(result.outcome==="accepted"){
-message("RAAZ installation started.");
-}
-
-deferredPrompt=null;
-$("installApp").classList.add("hidden");
-};
-
-window.addEventListener("appinstalled",()=>{
-message("RAAZ installed successfully.");
-$("installApp").classList.add("hidden");
-});
-
-
-// CAPTCHA
-
-async function captcha(){
-if(verifier) verifier.clear();
-
-verifier=new RecaptchaVerifier(
-auth,
-"recaptcha-container",
-{size:"normal"}
-);
-
-await verifier.render();
 }
 
 
-// SEND OTP
+// ANONYMOUS DEMO LOGIN
 
-$("sendOTP").onclick=async()=>{
-let number=$("phone").value.trim();
+onAuthStateChanged(auth,async user=>{
 
-if(!/^\+[1-9]\d{7,14}$/.test(number)){
-message("Enter phone number with country code.",true);
+if(starting)return;
+
+if(user && !user.isAnonymous){
+starting=true;
+try{
+await signOut(auth);
+}catch(e){
+showMessage(e.message,true);
+}
+starting=false;
 return;
 }
 
-$("sendOTP").disabled=true;
+if(user && user.isAnonymous){
+await loadUser(user);
+return;
+}
+
+starting=true;
 
 try{
-if(!verifier) await captcha();
-
-confirmation=await signInWithPhoneNumber(
-auth,
-number,
-verifier
-);
-
-$("otpSection").classList.remove("hidden");
-message("OTP request successful.");
-
+const result=await signInAnonymously(auth);
+await loadUser(result.user);
 }catch(e){
-message(e.message,true);
-
-if(verifier){
-verifier.clear();
-verifier=null;
+$("loading").classList.remove("hidden");
+showMessage("Login error: "+e.message,true);
 }
 
-}finally{
-$("sendOTP").disabled=false;
-}
-};
+starting=false;
 
-
-// VERIFY OTP
-
-$("verifyOTP").onclick=async()=>{
-try{
-if(!confirmation){
-throw new Error("Request OTP first.");
-}
-
-await confirmation.confirm($("otp").value.trim());
-
-message("Login successful.");
-
-}catch(e){
-message(e.message,true);
-}
-};
-
-
-// LOAD USER PROFILE
-
-async function loadUser(user){
-
-$("loginSection").classList.add("hidden");
-$("profileSection").classList.add("hidden");
-$("dashboard").classList.add("hidden");
-
-message("Loading profile...");
-
-try{
-
-let snap=await getDoc(doc(db,"users",user.uid));
-
-if(snap.exists()){
-
-currentProfile=snap.data();
-
-$("dashName").textContent=currentProfile.name;
-$("dashUsername").textContent="@"+currentProfile.username;
-
-$("profileName").textContent=currentProfile.name;
-$("profileUsername").textContent="@"+currentProfile.username;
-
-$("dashboard").classList.remove("hidden");
-
-openPage("dashboardHome");
-
-message("");
-
-}else{
-
-$("profileSection").classList.remove("hidden");
-message("Create your profile.");
-
-}
-
-}catch(e){
-
-message("Profile error: "+e.message,true);
-
-}
-
-}
+});
 
 
 // CREATE PROFILE
 
-$("saveProfile").onclick=async()=>{
+$("createProfile").onclick=async()=>{
 
-let user=auth.currentUser;
+const name=$("fullName").value.trim();
+const username=$("username").value.trim().toLowerCase();
 
-let name=$("fullName").value.trim();
-
-let username=$("username").value.trim().toLowerCase();
-
-if(!user){
-message("Login first.",true);
+if(!currentUser){
+showMessage("Please wait for demo login.",true);
 return;
 }
 
 if(name.length<2){
-message("Enter your name.",true);
+showMessage("Enter your name.",true);
 return;
 }
 
 if(!/^[a-z0-9_]{4,20}$/.test(username)){
-message("Username must be 4-20 letters, numbers or underscore.",true);
+showMessage("Username must be 4-20 letters, numbers or underscore.",true);
 return;
 }
 
-$("saveProfile").disabled=true;
+$("createProfile").disabled=true;
 
 try{
 
-await runTransaction(db,async(tx)=>{
+await runTransaction(db,async tx=>{
 
-let ur=doc(db,"users",user.uid);
-let nr=doc(db,"usernames",username);
+const userRef=doc(db,"users",currentUser.uid);
+const nameRef=doc(db,"usernames",username);
 
-let us=await tx.get(ur);
-let ns=await tx.get(nr);
+const userSnap=await tx.get(userRef);
+const nameSnap=await tx.get(nameRef);
 
-if(us.exists()){
+if(userSnap.exists()){
 throw new Error("Profile already exists.");
 }
 
-if(ns.exists()){
-throw new Error("Username already taken.");
+if(nameSnap.exists()){
+throw new Error("Username already taken. Choose another.");
 }
 
-tx.set(nr,{uid:user.uid});
+tx.set(nameRef,{uid:currentUser.uid});
 
-tx.set(ur,{
-name,
-username,
-createdAt:new Date().toISOString()
+tx.set(userRef,{
+name:name,
+username:username,
+createdAt:serverTimestamp()
 });
 
 });
 
-await loadUser(user);
+await loadUser(currentUser);
+listenChats();
+showMessage("Demo profile created!");
 
 }catch(e){
-
-message(e.message,true);
-
+showMessage(e.message,true);
 }finally{
-
-$("saveProfile").disabled=false;
-
+$("createProfile").disabled=false;
 }
-
 };
 
 
@@ -423,91 +286,304 @@ $("saveProfile").disabled=false;
 
 $("searchButton").onclick=async()=>{
 
-let username=$("searchUsername").value.trim().toLowerCase();
+const username=$("searchUsername").value.trim().toLowerCase();
 
 if(!/^[a-z0-9_]{4,20}$/.test(username)){
 $("searchResult").textContent="Enter a valid username.";
 return;
 }
 
+$("searchResult").textContent="Searching...";
+
 try{
 
-let snap=await getDoc(doc(db,"usernames",username));
+const nameSnap=await getDoc(doc(db,"usernames",username));
 
-if(!snap.exists()){
+if(!nameSnap.exists()){
 $("searchResult").textContent="User not found.";
 return;
 }
 
-let uid=snap.data().uid;
+const uid=nameSnap.data().uid;
 
-if(uid===auth.currentUser.uid){
+if(uid===currentUser.uid){
 $("searchResult").textContent="This is your own username.";
 return;
 }
 
-let profile=await getDoc(doc(db,"users",uid));
+const profileSnap=await getDoc(doc(db,"users",uid));
 
-if(profile.exists()){
-
-$("searchResult").textContent=
-profile.data().name+" (@"+profile.data().username+")";
-
-}else{
-
+if(!profileSnap.exists()){
 $("searchResult").textContent="Profile unavailable.";
-
+return;
 }
+
+const profile=profileSnap.data();
+
+$("searchResult").innerHTML="";
+
+const person=document.createElement("div");
+person.className="person";
+
+const title=document.createElement("strong");
+title.textContent=profile.name+" (@"+profile.username+")";
+
+const button=document.createElement("button");
+button.textContent="Start Chat";
+button.onclick=()=>startChat(uid,profile);
+
+person.append(title,button);
+$("searchResult").append(person);
 
 }catch(e){
-
 $("searchResult").textContent="Search error: "+e.message;
-
 }
-
 };
 
 
-// LOGOUT
+// START OR OPEN CHAT
 
-$("logoutButton").onclick=async()=>{
+async function startChat(otherUid,otherProfile){
+
+const ids=[currentUser.uid,otherUid].sort();
+const chatId=ids.join("_");
+const chatRef=doc(db,"chats",chatId);
 
 try{
 
-await signOut(auth);
+const snap=await getDoc(chatRef);
 
-currentProfile=null;
+if(!snap.exists()){
+try{
+await setDoc(chatRef,{
+participants:ids,
+createdAt:serverTimestamp()
+});
+}catch(e){
+const check=await getDoc(chatRef);
+if(!check.exists())throw e;
+}
+}
 
-message("Logged out.");
+openChat(chatId,otherProfile);
 
 }catch(e){
+showMessage("Chat error: "+e.message,true);
+}
+}
 
-message(e.message,true);
 
+// OPEN CHAT AND LISTEN TO MESSAGES
+
+function openChat(chatId,otherProfile){
+
+if(messageListener){
+messageListener();
+messageListener=null;
+}
+
+activeChat=chatId;
+
+$("chatSection").classList.remove("hidden");
+$("chatTitle").textContent=otherProfile.name+" (@"+otherProfile.username+")";
+$("messages").innerHTML="";
+
+const messagesRef=collection(db,"chats",chatId,"messages");
+
+messageListener=onSnapshot(messagesRef,snapshot=>{
+
+const items=[];
+
+snapshot.forEach(d=>{
+items.push({id:d.id,...d.data()});
+});
+
+items.sort((a,b)=>{
+const at=a.createdAt?.toMillis?.()||0;
+const bt=b.createdAt?.toMillis?.()||0;
+return at-bt;
+});
+
+$("messages").innerHTML="";
+
+items.forEach(item=>{
+
+const bubble=document.createElement("div");
+bubble.className="msg"+(item.senderId===currentUser.uid?" mine":"");
+
+const content=document.createElement("span");
+content.textContent=item.text;
+
+const label=document.createElement("small");
+label.textContent=item.senderId===currentUser.uid?"You":"Other user";
+
+bubble.append(content,label);
+$("messages").append(bubble);
+
+});
+
+$("messages").scrollTop=$("messages").scrollHeight;
+
+},error=>{
+showMessage("Message loading error: "+error.message,true);
+});
+
+$("chatSection").scrollIntoView({behavior:"smooth"});
+
+}
+
+
+// SEND MESSAGE
+
+async function sendMessage(){
+
+const text=$("chatInput").value.trim();
+
+if(!text||!activeChat)return;
+
+$("sendButton").disabled=true;
+
+try{
+
+await addDoc(
+collection(db,"chats",activeChat,"messages"),
+{
+senderId:currentUser.uid,
+text:text,
+createdAt:serverTimestamp()
+}
+);
+
+$("chatInput").value="";
+
+}catch(e){
+showMessage("Send error: "+e.message,true);
+}finally{
+$("sendButton").disabled=false;
+}
+}
+
+$("sendButton").onclick=sendMessage;
+
+$("chatInput").addEventListener("keydown",e=>{
+if(e.key==="Enter")sendMessage();
+});
+
+$("closeChat").onclick=()=>{
+if(messageListener){
+messageListener();
+messageListener=null;
+}
+activeChat=null;
+$("chatSection").classList.add("hidden");
+};
+
+
+// MY CHATS
+
+function listenChats(){
+
+if(chatListener){
+chatListener();
+chatListener=null;
+}
+
+const q=query(
+collection(db,"chats"),
+where("participants","array-contains",currentUser.uid)
+);
+
+chatListener=onSnapshot(q,async snapshot=>{
+
+$("chatList").innerHTML="";
+
+if(snapshot.empty){
+$("chatList").textContent="No chats yet. Find someone to start.";
+return;
+}
+
+for(const chatDoc of snapshot.docs){
+
+const chat=chatDoc.data();
+const otherUid=chat.participants.find(id=>id!==currentUser.uid);
+
+if(!otherUid)continue;
+
+try{
+
+const userSnap=await getDoc(doc(db,"users",otherUid));
+
+if(!userSnap.exists())continue;
+
+const profile=userSnap.data();
+
+const item=document.createElement("div");
+item.className="chatItem";
+
+const title=document.createElement("strong");
+title.textContent=profile.name+" (@"+profile.username+")";
+
+const button=document.createElement("button");
+button.textContent="Open Chat";
+button.onclick=()=>startChat(otherUid,profile);
+
+item.append(title,button);
+$("chatList").append(item);
+
+}catch(e){
+console.error(e);
+}
+
+}
+
+},error=>{
+showMessage("Chat list error: "+error.message,true);
+});
+
+}
+
+
+// RESET DEMO ACCOUNT
+
+$("logoutButton").onclick=async()=>{
+
+if(!confirm("Reset this demo account? Your old profile and chats will remain saved.")){
+return;
+}
+
+try{
+
+if(messageListener)messageListener();
+if(chatListener)chatListener();
+
+await signOut(auth);
+
+currentUser=null;
+currentProfile=null;
+activeChat=null;
+
+$("dashboard").classList.add("hidden");
+$("profileSection").classList.add("hidden");
+$("loading").classList.remove("hidden");
+
+showMessage("Starting a new demo account...");
+
+}catch(e){
+showMessage(e.message,true);
 }
 
 };
 
 
-// AUTH STATE
+// SERVICE WORKER
 
-onAuthStateChanged(auth,user=>{
-
-if(user&&!user.isAnonymous){
-
-loadUser(user);
-
-}else{
-
-$("loginSection").classList.remove("hidden");
-$("profileSection").classList.add("hidden");
-$("dashboard").classList.add("hidden");
-
+if("serviceWorker" in navigator){
+window.addEventListener("load",()=>{
+navigator.serviceWorker.register("./service-worker.js",{scope:"./"})
+.catch(e=>console.error("Service worker:",e));
+});
 }
 
-});
-
 </script>
-
 </body>
 </html>
