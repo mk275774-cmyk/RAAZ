@@ -1,0 +1,9 @@
+{
+  "name": "RAAZ",
+  "short_name": "RAAZ",
+  "start_url": "./app.html",
+  "display": "standalone",
+  "background_color": "#101827",
+  "theme_color": "#101827",
+  "icons": []
+}
