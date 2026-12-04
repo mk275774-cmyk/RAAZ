@@ -126,10 +126,40 @@ main{max-width:760px;padding:8px 16px 112px;}
 #bottomNav button{min-width:0;margin:0;padding:8px 2px 7px;border-radius:16px;background:transparent;box-shadow:none;color:#c9b8f0;font-size:10px;display:flex;flex-direction:column;align-items:center;gap:4px;font-weight:650;}
 #bottomNav button span{font-size:20px;line-height:1.1;}
 #bottomNav button.active{background:linear-gradient(135deg,#6b22ed,#a523e9);color:#fff;box-shadow:0 5px 16px #7925ed66;}
-#chatSection{display:block;max-width:760px;margin:10px auto 0;min-height:calc(100dvh - 115px);border-radius:25px;}
-#chatSection .chatTop{position:sticky;top:0;z-index:2;}
-#messages{height:calc(100dvh - 245px);min-height:260px;background-color:#17103d;background-image:radial-gradient(circle at 20% 20%,#ffffff08 1px,transparent 1px);background-size:26px 26px;}
+/* RAAZ CHAT ROOM — refreshed to match the approved dashboard mockup */
+#chatSection{display:block;position:relative;isolation:isolate;max-width:760px;margin:10px auto 0;padding:0;min-height:calc(100dvh - 24px);height:calc(100dvh - 24px);overflow:hidden;border-radius:27px;border:1px solid #a56aff55;background:#100a35;box-shadow:0 20px 55px #05021e99;}
+#chatSection .chatTop{position:relative;z-index:2;display:flex;align-items:center;gap:11px;min-height:82px;padding:13px 15px;background:linear-gradient(105deg,#30106e 0%,#211064 58%,#39105e 100%);border-bottom:1px solid #b78aff35;box-shadow:0 8px 24px #07031f55;}
+#closeChat{width:40px!important;height:40px;flex:0 0 40px;padding:0;border-radius:50%;font-size:25px;line-height:1;background:#ffffff13;border:1px solid #ffffff20;}
+#chatAvatar{position:relative;width:48px;height:48px;flex:0 0 48px;border-radius:50%;display:grid;place-items:center;background:linear-gradient(135deg,#b36bff,#ed48b5);border:2px solid #ffffff9c;box-shadow:0 0 0 3px #9b5cff30;font-size:19px;font-weight:900;}
+#chatAvatar:after{content:"";position:absolute;width:11px;height:11px;right:-1px;bottom:0;border-radius:50%;background:#38e77b;border:2px solid #211064;}
+#chatTitle{margin:0;color:#fff;font-size:16px;font-weight:800;line-height:1.3;overflow-wrap:anywhere;}
+.chatTop .small{margin:4px 0 0;color:#cbb7ff;font-size:11px;}
+.chatInfo{flex:1;min-width:0;}
+.callButtons{display:flex;gap:7px;align-items:center;}
+.callButtons button{width:39px;height:39px;flex:0 0 39px;padding:0;margin:0;border-radius:50%;font-size:17px;background:linear-gradient(135deg,#7440ee,#b12bd8);border:1px solid #ffffff30;box-shadow:0 5px 16px #812be955;}
+#messages{position:relative;height:calc(100% - 158px);min-height:220px;overflow-y:auto;padding:22px 15px 18px;background-color:#100b35;background-image:radial-gradient(circle at 15% 18%,#b47aff12 1.2px,transparent 1.8px),radial-gradient(circle at 82% 68%,#438bff12 1.2px,transparent 1.8px),radial-gradient(ellipse at 12% 8%,#6125a633,transparent 42%),radial-gradient(ellipse at 90% 90%,#154b9c30,transparent 45%),linear-gradient(155deg,#100b35,#171044 60%,#100b35);background-size:34px 34px,42px 42px,auto,auto,auto;scroll-behavior:smooth;}
+#messages:before{content:"RAAZ  •  PRIVATE CHAT";display:table;margin:0 auto 20px;padding:6px 13px;border:1px solid #ffffff12;border-radius:20px;background:#ffffff0b;color:#bca9e9;font-size:9px;letter-spacing:1.1px;}
+.msg{position:relative;padding:12px 15px;margin:11px 0;border-radius:19px 19px 19px 6px;background:linear-gradient(135deg,#30235f,#292052);border:1px solid #ffffff16;max-width:84%;width:fit-content;overflow-wrap:anywhere;box-shadow:0 7px 18px #05021e55;color:#fff;font-size:14px;line-height:1.5;}
+.msg.mine{margin-left:auto;background:linear-gradient(135deg,#6330e7,#8629e9 58%,#b52cce);border:1px solid #d9a8ff35;border-radius:19px 19px 6px 19px;}
+.msg small{display:block;color:#e8dafa;font-size:10px;margin-top:6px;text-align:right;opacity:.9;}
+#chatSection .row{display:flex;align-items:center;gap:9px;min-height:76px;padding:12px 13px calc(12px + env(safe-area-inset-bottom));background:linear-gradient(100deg,#1a1048,#211052);border-top:1px solid #ffffff18;}
+#chatInput{flex:1;min-width:0;height:48px;margin:0;padding:0 16px;border-radius:25px;background:#100a35;border:1px solid #8d5aff80;color:#fff;font-size:14px;box-shadow:inset 0 2px 8px #05021e55;}
+#chatInput:focus{border-color:#d28aff;box-shadow:0 0 0 3px #9b5cff30;}
+#sendButton{width:49px;height:49px;flex:0 0 49px;margin:0;padding:0;border-radius:50%;font-size:20px;background:linear-gradient(135deg,#7a24ef,#c52de4);box-shadow:0 6px 18px #8b2be966;}
 #message{min-height:12px;}
+@media(max-width:760px){
+ #chatSection{width:100%;max-width:none;height:calc(100dvh - 10px);min-height:calc(100dvh - 10px);margin:0;border-radius:23px;}
+ #chatSection .chatTop{min-height:76px;padding:11px 10px;gap:9px;}
+ #chatTitle{font-size:14px;}
+ #chatAvatar{width:43px;height:43px;flex-basis:43px;}
+ .callButtons{gap:5px;}
+ .callButtons button{width:36px;height:36px;flex-basis:36px;font-size:15px;}
+ #messages{height:calc(100% - 150px);padding:18px 12px;}
+ #chatSection .row{min-height:74px;padding:10px 10px calc(10px + env(safe-area-inset-bottom));}
+ #chatInput{height:46px;font-size:13px;}
+ #sendButton{width:46px;height:46px;flex-basis:46px;}
+ .msg{max-width:88%;font-size:14px;padding:11px 13px;}
+}
 @media(max-width:760px){
  header{padding:18px 18px 8px;}
  main{padding:8px 14px 110px;}
@@ -139,6 +169,13 @@ main{max-width:760px;padding:8px 16px 112px;}
  #messages{height:calc(100dvh - 240px);min-height:250px;}
  .chatItem button{padding:8px 10px;font-size:11px;}
 }
+
+
+.settingsHead{display:flex;align-items:center;justify-content:space-between;gap:12px;margin-bottom:16px}
+.settingsHead h2{margin:0 0 5px}.settingsAvatar{width:48px;height:48px;flex:0 0 48px;border-radius:50%;display:grid;place-items:center;font-size:20px;font-weight:900;background:linear-gradient(135deg,var(--purple),var(--pink));border:2px solid #ffffff55}
+.settingsGroup{padding:16px;margin:12px 0;border-radius:18px;background:linear-gradient(135deg,#ffffff0d,#ffffff06);border:1px solid #ffffff18}
+.settingsGroup h3{font-size:15px;margin:0 0 10px}.settingsLabel{display:block;font-size:12px;color:var(--muted);margin-top:8px}
+.settingsGroup input{margin:6px 0 10px}.themeChoices{display:flex;gap:8px;flex-wrap:wrap}.themeChoice{flex:1;min-width:90px;background:#ffffff12;border:1px solid #ffffff24;box-shadow:none}.privacyRow{display:flex;justify-content:space-between;gap:10px;padding:9px 0;border-bottom:1px solid #ffffff14;font-size:13px}.privacyRow strong{color:#d9c6ff}.settingsFooter{text-align:center;margin:18px 0 8px}
 
 </style>
 </head>
@@ -196,20 +233,20 @@ main{max-width:760px;padding:8px 16px 112px;}
 
 <section id="chatSection" class="card hidden">
   <div class="chatTop">
-    <button id="closeChat" class="ghost" style="width:42px">‹</button>
+    <button id="closeChat" class="ghost" aria-label="Back to dashboard">‹</button>
     <div class="avatar" id="chatAvatar">R</div>
     <div class="chatInfo">
       <h2 id="chatTitle">Chat</h2>
-      <div class="small" id="chatPresence">Private conversation</div>
+      <div class="small" id="chatPresence">RAAZ private conversation</div>
     </div>
     <div class="callButtons">
       <button id="audioCallButton" title="Audio call" aria-label="Audio call">☎</button>
       <button id="videoCallButton" title="Video call" aria-label="Video call">▣</button>
     </div>
   </div>
-  <div id="messages"></div>
+  <div id="messages" aria-live="polite" aria-label="Chat messages"></div>
   <div class="row">
-    <input id="chatInput" maxlength="3000" placeholder="Write a message…">
+    <input id="chatInput" maxlength="3000" placeholder="Type a message…" aria-label="Type a message">
     <button id="sendButton" aria-label="Send message">➤</button>
   </div>
 </section>
@@ -409,7 +446,9 @@ function openChat(chatId,otherProfile,otherUid){
  activeOther={...otherProfile,uid:otherUid};
  $("dashboard").classList.add("hidden");
  $("chatSection").classList.remove("hidden");
- $("chatTitle").textContent=otherProfile.name+" (@"+otherProfile.username+")";
+ $("chatTitle").textContent=otherProfile.name;
+ $("chatPresence").textContent="@"+otherProfile.username+" · RAAZ private chat";
+ $("chatAvatar").textContent=(otherProfile.name||"R").charAt(0).toUpperCase();
  $("messages").innerHTML="";
  const messagesRef=collection(db,"chats",chatId,"messages");
  messageListener=onSnapshot(messagesRef,snapshot=>{
@@ -421,7 +460,12 @@ function openChat(chatId,otherProfile,otherUid){
    const bubble=document.createElement("div");
    bubble.className="msg"+(item.senderId===currentUser.uid?" mine":"");
    const content=document.createElement("span");content.textContent=item.text;
-   const label=document.createElement("small");label.textContent=item.senderId===currentUser.uid?"You":"Other user";
+   const label=document.createElement("small");
+   let time="";
+   if(item.createdAt&&typeof item.createdAt.toDate==="function"){
+    time=item.createdAt.toDate().toLocaleTimeString([], {hour:"numeric",minute:"2-digit"});
+   }
+   label.textContent=(time?time+"  ·  ":"")+(item.senderId===currentUser.uid?"You":"Message");
    bubble.append(content,label);$("messages").append(bubble);
   });
   $("messages").scrollTop=$("messages").scrollHeight;
@@ -732,10 +776,46 @@ function setDashboardTab(tab){
  const content=$("featureContent");
  if(tab==="calls")content.innerHTML='<h2>Audio Calls</h2><p class="small">کسی دوست کے ساتھ چیٹ کھولیں، پھر فون کے نشان سے آڈیو کال شروع کریں۔</p>';
  if(tab==="videos")content.innerHTML='<h2>Video Calls</h2><p class="small">کسی دوست کے ساتھ چیٹ کھولیں، پھر ویڈیو کے نشان سے ویڈیو کال شروع کریں۔</p>';
- if(tab==="settings")content.innerHTML='<h2>Settings</h2><p class="small">RAAZ demo account settings</p><button class="secondary" id="settingsReset">Reset Demo Account</button>';
- const reset=$("settingsReset");if(reset)reset.onclick=()=>$("logoutButton").click();
+ if(tab==="settings"){
+  const savedTheme=localStorage.getItem("raazTheme")||"purple";
+  content.innerHTML=`
+   <div class="settingsHead"><div><h2>⚙ Settings</h2><p class="small">اپنی RAAZ ایپ کو اپنی پسند کے مطابق بنائیں</p></div><div class="settingsAvatar">${(currentProfile?.name||"R").charAt(0).toUpperCase()}</div></div>
+   <section class="settingsGroup"><h3>👤 Profile</h3><label class="settingsLabel" for="settingsName">Display name</label><input id="settingsName" maxlength="40" value="${escapeHTML(currentProfile?.name||"")}" placeholder="Your name"><button id="saveProfileName">Save Profile</button><p id="profileSaveStatus" class="small"></p></section>
+   <section class="settingsGroup"><h3>🎨 Theme & Colors</h3><p class="small">اپنی پسند کا رنگ منتخب کریں۔ ایپ کا لے آؤٹ تبدیل نہیں ہوگا۔</p><div class="themeChoices"><button class="themeChoice" data-theme="purple" aria-label="Purple theme">🟣 Purple</button><button class="themeChoice" data-theme="blue" aria-label="Blue theme">🔵 Blue</button><button class="themeChoice" data-theme="pink" aria-label="Pink theme">💗 Pink</button></div><p class="small" id="themeStatus">موجودہ تھیم: ${savedTheme}</p></section>
+   <section class="settingsGroup"><h3>🔔 Notifications</h3><p class="small">براؤزر کی اجازت سے نوٹیفکیشن فعال کرنے کی کوشش کریں۔</p><button class="secondary" id="enableNotifications">Enable Notifications</button><p id="notificationStatus" class="small">Status: ${("Notification" in window)?Notification.permission:"Not supported"}</p></section>
+   <section class="settingsGroup"><h3>🔒 Privacy</h3><div class="privacyRow"><span>Sign-in mode</span><strong>Demo account</strong></div><div class="privacyRow"><span>Chat access</span><strong>Participants only</strong></div><p class="small">اپنی لاگ اِن معلومات کسی کے ساتھ شیئر نہ کریں۔ پرائیویسی کا اطلاق آپ کے Firebase قواعد پر بھی منحصر ہے۔</p></section>
+   <section class="settingsGroup"><h3>📱 Account</h3><p class="small">ڈیمو اکاؤنٹ ری سیٹ کرنے سے نیا ڈیمو پروفائل شروع ہوگا۔ موجودہ محفوظ ڈیٹا خودکار طور پر حذف نہیں ہوگا۔</p><button class="danger" id="settingsReset">Reset Demo Account</button></section>
+   <p class="small settingsFooter">RAAZ by Malik · Private Messaging</p>`;
+  content.querySelectorAll(".themeChoice").forEach(btn=>btn.addEventListener("click",()=>applyRaazTheme(btn.dataset.theme)));
+  $("saveProfileName").onclick=async()=>{
+   const name=$("settingsName").value.trim();
+   if(name.length<2){$("profileSaveStatus").textContent="نام کم از کم 2 حروف کا ہونا چاہیے۔";return;}
+   try{await updateDoc(doc(db,"users",currentUser.uid),{name});currentProfile={...currentProfile,name};$("dashName").textContent=name;$("profileSaveStatus").textContent="پروفائل محفوظ ہو گیا۔";$("profileSaveStatus").style.color="#8df5d2";}
+   catch(e){$("profileSaveStatus").textContent="Save error: "+e.message;}
+  };
+  $("enableNotifications").onclick=async()=>{
+   const status=$("notificationStatus");
+   if(!("Notification" in window)){status.textContent="یہ براؤزر نوٹیفکیشن سپورٹ نہیں کرتا۔";return;}
+   try{const permission=await Notification.requestPermission();status.textContent="Status: "+permission;}
+   catch(e){status.textContent="Notification permission unavailable.";}
+  };
+  $("settingsReset").onclick=()=>$ ("logoutButton").click();
+ }
  document.querySelectorAll("#bottomNav button").forEach(b=>b.classList.toggle("active",b.dataset.tab===tab));
 }
+function escapeHTML(value){return String(value).replace(/[&<>\"']/g,ch=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;", "'":"&#39;"}[ch]));}
+function applyRaazTheme(theme){
+ const palettes={purple:{purple:"#7c3aed",pink:"#ec4899",blue:"#438bff"},blue:{purple:"#2563eb",pink:"#0ea5e9",blue:"#38bdf8"},pink:{purple:"#db2777",pink:"#ec4899",blue:"#8b5cf6"}};
+ const chosen=palettes[theme]||palettes.purple;
+ document.documentElement.style.setProperty("--purple",chosen.purple);
+ document.documentElement.style.setProperty("--pink",chosen.pink);
+ document.documentElement.style.setProperty("--blue",chosen.blue);
+ document.documentElement.style.setProperty("--mine",`linear-gradient(135deg,${chosen.purple},${chosen.pink})`);
+ localStorage.setItem("raazTheme",theme);
+ const status=$("themeStatus");if(status)status.textContent="موجودہ تھیم: "+theme;
+}
+try{applyRaazTheme(localStorage.getItem("raazTheme")||"purple");}catch(_){ }
+
 document.querySelectorAll("#bottomNav button").forEach(b=>b.addEventListener("click",()=>setDashboardTab(b.dataset.tab)));
 
 // Service worker
