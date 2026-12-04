@@ -1,9 +1,14 @@
+
 <!DOCTYPE html>
 <html lang="en">
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>RAAZ Chat</title>
+
+<link rel="manifest" href="./manifest.json">
+<meta name="theme-color" content="#101827">
+
 <style>
 body{font-family:Arial;background:#101827;color:white;margin:0;padding:20px}
 h1{text-align:center;color:#53d6c5}
@@ -14,6 +19,7 @@ button{width:100%;padding:14px;background:#53d6c5;border:0;border-radius:8px;fon
 small{color:#53d6c5}
 </style>
 </head>
+
 <body>
 <h1>RAAZ راز</h1>
 <p style="text-align:center">Private Messaging</p>
@@ -84,6 +90,10 @@ send.onclick = async () => {
   });
   message.value = "";
 };
+
+if ("serviceWorker" in navigator) {
+  navigator.serviceWorker.register("./service-worker.js");
+}
 </script>
 </body>
 </html>
