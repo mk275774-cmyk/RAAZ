@@ -3,253 +3,310 @@
 <html lang="en">
 <head>
 <meta charset="UTF-8">
-<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="theme-color" content="#101827">
 <title>RAAZ - Private Messaging</title>
+<link rel="manifest" href="manifest.json">
+<link rel="icon" href="icon-192.png">
 <style>
 *{box-sizing:border-box}
-body{margin:0;background:#10152f;color:white;font-family:Arial,sans-serif}
-header{background:#1d2443;padding:20px;text-align:center;border-bottom:1px solid #465273}
-header h1{margin:0;color:#55e5d0;font-size:34px;letter-spacing:4px}
-header p{margin:5px;color:#bdc7df}
-main{max-width:480px;margin:auto;padding:18px}
-.card{background:#1d2443;border:1px solid #414b70;border-radius:17px;padding:20px;margin:14px 0}
-h2{color:#55e5d0}
-input{width:100%;padding:14px;margin:8px 0;border-radius:9px;border:1px solid #566487;background:#111a35;color:white;font-size:16px}
-button{width:100%;padding:14px;margin:7px 0;border:0;border-radius:9px;background:#55e5d0;color:#14213a;font-size:16px;font-weight:bold;cursor:pointer}
-button.secondary{background:#344265;color:white}
-button:disabled{opacity:.5}
-.menu{display:grid;grid-template-columns:1fr 1fr;gap:12px}
-.menu button{min-height:90px;font-size:16px}
-.small{color:#bdc7df;font-size:13px}
-.hidden{display:none!important}
-#message{padding:10px;text-align:center;overflow-wrap:anywhere}
-#recaptcha-container{display:flex;justify-content:center;margin:12px}
+body{margin:0;background:#101827;color:white;font-family:Arial,sans-serif}
+.container{max-width:480px;margin:auto;padding:22px}
+.logo{text-align:center;font-size:40px;font-weight:bold;color:#48dfb2;margin-top:35px}
+.subtitle{text-align:center;color:#aab7c8;margin:8px 0 30px}
+.card{background:#1d293b;padding:22px;border-radius:18px;margin-top:18px}
+h2{text-align:center}
+input{width:100%;padding:15px;margin:9px 0;border:1px solid #40516a;border-radius:10px;background:#101827;color:white;font-size:16px}
+button{width:100%;padding:15px;margin-top:12px;border:0;border-radius:10px;background:#35c99b;color:#10251f;font-size:16px;font-weight:bold}
+.secondary{background:#34445b;color:white}
+.hidden{display:none}
+.menu{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin-top:20px}
+.menu button{min-height:80px;background:#26364c;color:white}
+.small{text-align:center;color:#aab7c8;font-size:13px}
+#message,#searchResult{color:#48dfb2;text-align:center;margin-top:15px;overflow-wrap:anywhere}
 </style>
 </head>
 <body>
-<header>
-<h1>RAAZ</h1>
-<p>Your Private World</p>
-</header>
-<main>
-<section id="loginSection" class="card">
+<div class="container">
+<div class="logo">RAAZ راز</div>
+<div class="subtitle">Your Private World</div>
+
+<div id="login" class="card">
 <h2>Phone Login</h2>
+<p class="small">Enter phone number with country code</p>
 <input id="phone" type="tel" placeholder="+9665XXXXXXXX">
 <div id="recaptcha-container"></div>
-<button id="sendOTP">Send OTP</button>
-<div id="otpSection" class="hidden">
-<input id="otp" inputmode="numeric" maxlength="6" placeholder="Enter OTP">
-<button id="verifyOTP">Verify & Login</button>
+<button id="sendBtn" onclick="sendOTP()">Send OTP</button>
 </div>
-</section>
 
-<section id="profileSection" class="card hidden">
+<div id="otpBox" class="card hidden">
+<h2>Verify Phone</h2>
+<input id="otp" type="number" placeholder="Enter OTP">
+<button onclick="verifyOTP()">Verify OTP</button>
+</div>
+
+<div id="profileBox" class="card hidden">
 <h2>Create Your Profile</h2>
-<input id="fullName" maxlength="40" placeholder="Your Name">
-<input id="username" maxlength="20" placeholder="Username e.g. malik123">
-<button id="saveProfile">Create Profile</button>
-</section>
+<input id="fullName" placeholder="Your Name">
+<input id="username" placeholder="Choose Username">
+<button onclick="createProfile()">Create Profile</button>
+</div>
 
-<section id="dashboard" class="hidden">
-<div class="card">
+<div id="dashboard" class="card hidden">
 <h2>Welcome to RAAZ</h2>
-<p id="dashName"></p>
-<p id="dashUsername" style="color:#55e5d0"></p>
-</div>
+<p class="small" id="welcome"></p>
 <div class="menu">
-<button onclick="openPage('profilePage')">👤<br>My Profile</button>
-<button onclick="openPage('findPage')">🔍<br>Find People</button>
-<button onclick="openPage('chatsPage')">💬<br>Chats</button>
-<button onclick="openPage('callsPage')">📞<br>Audio Call</button>
-<button onclick="openPage('callsPage')">📹<br>Video Call</button>
-<button onclick="openPage('settingsPage')">⚙️<br>Settings</button>
+<button onclick="showMyProfile()">My Profile</button>
+<button onclick="showPage('findPeople')">Find People</button>
+<button onclick="showPage('chats')">Chats</button>
+<button onclick="showPage('calls')">Audio Call</button>
+<button onclick="showPage('calls')">Video Call</button>
+<button onclick="showPage('settings')">Settings</button>
+</div>
 </div>
 
-<section id="profilePage" class="card hidden">
+<div id="myProfile" class="card hidden">
 <h2>My Profile</h2>
-<p id="profileName"></p>
-<p id="profileUsername" style="color:#55e5d0"></p>
-<button class="secondary" onclick="openPage('dashboardHome')">Back</button>
-</section>
+<p id="profileDetails"></p>
+<button class="secondary" onclick="home()">Back</button>
+</div>
 
-<section id="findPage" class="card hidden">
+<div id="findPeople" class="card hidden">
 <h2>Find People</h2>
-<input id="searchUsername" placeholder="Enter username">
-<button id="searchButton">Search</button>
-<div id="searchResult"></div>
-<button class="secondary" onclick="openPage('dashboardHome')">Back</button>
-</section>
+<input id="searchUsername" placeholder="Enter exact username">
+<button onclick="findUser()">Search</button>
+<p id="searchResult"></p>
+<button class="secondary" onclick="home()">Back</button>
+</div>
 
-<section id="chatsPage" class="card hidden">
+<div id="chats" class="card hidden">
 <h2>Chats</h2>
-<p class="small">Your private conversations will appear here.</p>
-<button class="secondary" onclick="openPage('dashboardHome')">Back</button>
-</section>
+<p class="small">Chat feature is under development.</p>
+<button class="secondary" onclick="home()">Back</button>
+</div>
 
-<section id="callsPage" class="card hidden">
-<h2>Calls</h2>
-<p>Audio and Video Calling</p>
+<div id="calls" class="card hidden">
+<h2>Audio & Video Calls</h2>
 <p class="small">Calling feature is under development.</p>
-<button class="secondary" onclick="openPage('dashboardHome')">Back</button>
-</section>
+<button class="secondary" onclick="home()">Back</button>
+</div>
 
-<section id="settingsPage" class="card hidden">
+<div id="settings" class="card hidden">
 <h2>Settings</h2>
-<p>RAAZ Account Settings</p>
-<button id="logoutButton">Logout</button>
-<button class="secondary" onclick="openPage('dashboardHome')">Back</button>
-</section>
-<div id="dashboardHome"></div>
-</section>
-<div id="message"></div>
-</main>
+<button onclick="logout()">Logout</button>
+<button class="secondary" onclick="home()">Back</button>
+</div>
 
-<script type="module">
-import {initializeApp} from "https://www.gstatic.com/firebasejs/13.4.0/firebase-app.js";
-import {getAuth,RecaptchaVerifier,signInWithPhoneNumber,onAuthStateChanged,signOut} from "https://www.gstatic.com/firebasejs/13.4.0/firebase-auth.js";
-import {getFirestore,doc,getDoc,runTransaction} from "https://www.gstatic.com/firebasejs/13.4.0/firebase-firestore.js";
+<p id="message"></p>
+</div>
 
-const app=initializeApp({
-apiKey:"AIzaSyDq-bCp8Rtd7ixGQ9lTqwawQ4e9z64vn4c",
-authDomain:"raaz-7c265.firebaseapp.com",
-projectId:"raaz-7c265",
-storageBucket:"raaz-7c265.firebasestorage.app",
-messagingSenderId:"5997621857",
-appId:"1:5997621857:web:f659224e125880d63cb020",
-measurementId:"G-N9P82ZRN5P"
+<script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-auth-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore-compat.js"></script>
+
+<script>
+const firebaseConfig = {
+ apiKey: "AIzaSyDq-bCp8Rtd7ixGQ9lTqwawQ4e9z64vn4c",
+ authDomain: "raaz-7c265.firebaseapp.com",
+ projectId: "raaz-7c265",
+ storageBucket: "raaz-7c265.firebasestorage.app",
+ messagingSenderId: "5997621857",
+ appId: "1:5997621857:web:f659224e125880d63cb020",
+ measurementId: "G-N9P82ZRN5P"
+};
+
+firebase.initializeApp(firebaseConfig);
+const auth = firebase.auth();
+const db = firebase.firestore();
+
+let confirmationResult = null;
+let currentUser = null;
+let currentProfile = null;
+let recaptcha = null;
+
+function msg(text){
+ document.getElementById("message").textContent = text;
+}
+
+function hideAll(){
+ ["login","otpBox","profileBox","dashboard","myProfile",
+ "findPeople","chats","calls","settings"].forEach(id=>{
+ document.getElementById(id).classList.add("hidden");
+ });
+}
+
+function showPage(id){
+ hideAll();
+ document.getElementById(id).classList.remove("hidden");
+ msg("");
+}
+
+function home(){
+ showPage("dashboard");
+}
+
+async function sendOTP(){
+ const phone = document.getElementById("phone").value.trim();
+
+ if(!phone.startsWith("+") || phone.length < 10){
+ msg("Enter a valid phone number with country code.");
+ return;
+ }
+
+ try{
+ document.getElementById("sendBtn").disabled = true;
+
+ if(!recaptcha){
+ recaptcha = new firebase.auth.RecaptchaVerifier(
+ "recaptcha-container",{size:"normal"}
+ );
+ await recaptcha.render();
+ }
+
+ confirmationResult = await auth.signInWithPhoneNumber(phone,recaptcha);
+ showPage("otpBox");
+ msg("OTP sent successfully.");
+ }catch(error){
+ msg(error.message);
+ if(recaptcha){
+ recaptcha.clear();
+ recaptcha = null;
+ }
+ }finally{
+ document.getElementById("sendBtn").disabled = false;
+ }
+}
+
+async function verifyOTP(){
+ const code = document.getElementById("otp").value.trim();
+ if(!code){msg("Enter OTP.");return;}
+
+ try{
+ const result = await confirmationResult.confirm(code);
+ currentUser = result.user;
+ await loadProfile();
+ }catch(error){
+ msg("OTP verification failed: " + error.message);
+ }
+}
+
+async function loadProfile(){
+ if(!currentUser)return;
+
+ try{
+ const doc = await db.collection("users").doc(currentUser.uid).get();
+
+ if(doc.exists){
+ currentProfile = doc.data();
+ openDashboard();
+ }else{
+ showPage("profileBox");
+ }
+ }catch(error){
+ msg("Profile loading error: " + error.message);
+ }
+}
+
+async function createProfile(){
+ const name = document.getElementById("fullName").value.trim();
+ const username = document.getElementById("username").value.trim().toLowerCase();
+
+ if(!name || !/^[a-z0-9_]{3,20}$/.test(username)){
+ msg("Enter name and username (3-20 letters, numbers or underscores).");
+ return;
+ }
+
+ try{
+ const existing = await db.collection("users")
+ .where("username","==",username).limit(1).get();
+
+ if(!existing.empty){
+ msg("This username is already taken.");
+ return;
+ }
+
+ const profile = {
+ name:name,
+ username:username,
+ phone:currentUser.phoneNumber || "",
+ uid:currentUser.uid,
+ createdAt:firebase.firestore.FieldValue.serverTimestamp()
+ };
+
+ await db.collection("users").doc(currentUser.uid).set(profile);
+ currentProfile = profile;
+ openDashboard();
+ }catch(error){
+ msg("Profile creation error: " + error.message);
+ }
+}
+
+function openDashboard(){
+ hideAll();
+ document.getElementById("dashboard").classList.remove("hidden");
+ document.getElementById("welcome").textContent =
+ "Welcome, " + currentProfile.name + " | @" + currentProfile.username;
+ msg("");
+}
+
+function showMyProfile(){
+ if(!currentProfile)return;
+ document.getElementById("profileDetails").textContent =
+ "Name: " + currentProfile.name +
+ " | Username: @" + currentProfile.username +
+ " | Phone: " + currentProfile.phone;
+ showPage("myProfile");
+}
+
+async function findUser(){
+ const username = document.getElementById("searchUsername").value.trim().toLowerCase();
+ if(!username){msg("Enter a username.");return;}
+
+ try{
+ const result = await db.collection("users")
+ .where("username","==",username).limit(1).get();
+
+ const output = document.getElementById("searchResult");
+
+ if(result.empty){
+ output.textContent = "No user found.";
+ }else{
+ const user = result.docs[0].data();
+ output.textContent = "Name: " + user.name + " | Username: @" + user.username;
+ }
+ }catch(error){
+ msg("Search error: " + error.message);
+ }
+}
+
+async function logout(){
+ try{
+ await auth.signOut();
+ currentUser = null;
+ currentProfile = null;
+ hideAll();
+ showPage("login");
+ msg("Logged out.");
+ }catch(error){
+ msg("Logout error: " + error.message);
+ }
+}
+
+auth.onAuthStateChanged(async user=>{
+ if(user){
+ currentUser = user;
+ await loadProfile();
+ }else{
+ hideAll();
+ document.getElementById("login").classList.remove("hidden");
+ }
 });
 
-const auth=getAuth(app);
-const db=getFirestore(app);
-const $=id=>document.getElementById(id);
-let verifier=null,confirmation=null,currentProfile=null;
-
-function message(t,error=false){
-$("message").textContent=t;
-$("message").style.color=error?"#ff9292":"#55e5d0";
+if("serviceWorker" in navigator){
+ window.addEventListener("load",()=>{
+ navigator.serviceWorker.register("./service-worker.js").catch(console.error);
+ });
 }
-
-window.openPage=(id)=>{
-["profilePage","findPage","chatsPage","callsPage","settingsPage"]
-.forEach(x=>$(x).classList.add("hidden"));
-if(id!=="dashboardHome") $(id).classList.remove("hidden");
-};
-
-async function captcha(){
-if(verifier) verifier.clear();
-verifier=new RecaptchaVerifier(auth,"recaptcha-container",{size:"normal"});
-await verifier.render();
-}
-
-$("sendOTP").onclick=async()=>{
-let number=$("phone").value.trim();
-if(!/^\+[1-9]\d{7,14}$/.test(number)){
-message("Enter phone number with country code.",true);return;
-}
-$("sendOTP").disabled=true;
-try{
-if(!verifier) await captcha();
-confirmation=await signInWithPhoneNumber(auth,number,verifier);
-$("otpSection").classList.remove("hidden");
-message("OTP request successful.");
-}catch(e){
-message(e.message,true);
-if(verifier){verifier.clear();verifier=null;}
-}finally{$("sendOTP").disabled=false;}
-};
-
-$("verifyOTP").onclick=async()=>{
-try{
-if(!confirmation) throw new Error("Request OTP first.");
-await confirmation.confirm($("otp").value.trim());
-message("Login successful.");
-}catch(e){message(e.message,true);}
-};
-
-async function loadUser(user){
-$("loginSection").classList.add("hidden");
-$("profileSection").classList.add("hidden");
-$("dashboard").classList.add("hidden");
-message("Loading profile...");
-try{
-let snap=await getDoc(doc(db,"users",user.uid));
-if(snap.exists()){
-currentProfile=snap.data();
-$("dashName").textContent=currentProfile.name;
-$("dashUsername").textContent="@"+currentProfile.username;
-$("profileName").textContent=currentProfile.name;
-$("profileUsername").textContent="@"+currentProfile.username;
-$("dashboard").classList.remove("hidden");
-openPage("dashboardHome");
-message("");
-}else{
-$("profileSection").classList.remove("hidden");
-message("Create your profile.");
-}
-}catch(e){message("Profile error: "+e.message,true);}
-}
-
-$("saveProfile").onclick=async()=>{
-let user=auth.currentUser;
-let name=$("fullName").value.trim();
-let username=$("username").value.trim().toLowerCase();
-if(!user){message("Login first.",true);return;}
-if(name.length<2){message("Enter your name.",true);return;}
-if(!/^[a-z0-9_]{4,20}$/.test(username)){
-message("Username must be 4-20 letters, numbers or underscore.",true);return;
-}
-$("saveProfile").disabled=true;
-try{
-await runTransaction(db,async(tx)=>{
-let ur=doc(db,"users",user.uid);
-let nr=doc(db,"usernames",username);
-let us=await tx.get(ur),ns=await tx.get(nr);
-if(us.exists()) throw new Error("Profile already exists.");
-if(ns.exists()) throw new Error("Username already taken.");
-tx.set(nr,{uid:user.uid});
-tx.set(ur,{name,username,createdAt:new Date().toISOString()});
-});
-await loadUser(user);
-}catch(e){message(e.message,true);}
-finally{$("saveProfile").disabled=false;}
-};
-
-$("searchButton").onclick=async()=>{
-let username=$("searchUsername").value.trim().toLowerCase();
-if(!/^[a-z0-9_]{4,20}$/.test(username)){
-$("searchResult").textContent="Enter a valid username.";return;
-}
-try{
-let snap=await getDoc(doc(db,"usernames",username));
-if(!snap.exists()){
-$("searchResult").textContent="User not found.";
-return;
-}
-let uid=snap.data().uid;
-if(uid===auth.currentUser.uid){
-$("searchResult").textContent="This is your own username.";
-return;
-}
-let profile=await getDoc(doc(db,"users",uid));
-if(profile.exists()){
-$("searchResult").textContent=profile.data().name+" (@"+profile.data().username+")";
-}else{$("searchResult").textContent="Profile unavailable.";}
-}catch(e){$("searchResult").textContent="Search error: "+e.message;}
-};
-
-$("logoutButton").onclick=async()=>{
-try{await signOut(auth);currentProfile=null;message("Logged out.");}
-catch(e){message(e.message,true);}
-};
-
-onAuthStateChanged(auth,user=>{
-if(user&&!user.isAnonymous) loadUser(user);
-else{
-$("loginSection").classList.remove("hidden");
-$("profileSection").classList.add("hidden");
-$("dashboard").classList.add("hidden");
-}
-});
 </script>
 </body>
 </html>
