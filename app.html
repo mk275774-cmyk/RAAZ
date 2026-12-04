@@ -4,30 +4,40 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>RAAZ Chat</title>
+<title>RAAZ by Malik</title>
 
 <link rel="manifest" href="./manifest.json">
+<link rel="icon" href="./icon-192.png" type="image/png">
+<link rel="apple-touch-icon" href="./icon-192.png">
 <meta name="theme-color" content="#101827">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="RAAZ">
 
 <style>
+*{box-sizing:border-box}
 body{font-family:Arial;background:#101827;color:white;margin:0;padding:20px}
-h1{text-align:center;color:#53d6c5}
-#name,#message{box-sizing:border-box;width:100%;padding:14px;margin:8px 0;border:0;border-radius:8px;font-size:16px}
+h1{text-align:center;color:#53d6c5;margin-bottom:5px}
+.subtitle{text-align:center;color:#b8c7d9;margin-top:0}
+#name,#message{width:100%;padding:14px;margin:8px 0;border:0;border-radius:8px;font-size:16px}
 button{width:100%;padding:14px;background:#53d6c5;border:0;border-radius:8px;font-size:17px;font-weight:bold}
 #messages{margin-top:20px}
 .msg{background:#243449;padding:12px;margin:8px 0;border-radius:8px;overflow-wrap:anywhere}
 small{color:#53d6c5}
+.footer{text-align:center;color:#8293a8;font-size:12px;margin-top:25px}
 </style>
 </head>
 
 <body>
 <h1>RAAZ راز</h1>
-<p style="text-align:center">Private Messaging</p>
+<p class="subtitle">Private Messaging • by Malik</p>
 
 <input id="name" placeholder="Your name">
 <div id="messages">Connecting...</div>
 <input id="message" placeholder="Write your message">
 <button id="send">Send Message</button>
+
+<p class="footer">RAAZ by Malik</p>
 
 <script type="module">
 import { initializeApp } from "https://www.gstatic.com/firebasejs/13.4.0/firebase-app.js";
@@ -82,17 +92,24 @@ send.onclick = async () => {
   if (!name.value.trim() || !message.value.trim()) {
     return alert("Enter your name and message");
   }
-  localStorage.setItem("raazName",name.value.trim());
-  await addDoc(collection(db,"messages"),{
-    name:name.value.trim(),
-    text:message.value.trim(),
-    createdAt:serverTimestamp()
-  });
-  message.value = "";
+  try {
+    localStorage.setItem("raazName",name.value.trim());
+    await addDoc(collection(db,"messages"),{
+      name:name.value.trim(),
+      text:message.value.trim(),
+      createdAt:serverTimestamp()
+    });
+    message.value = "";
+  } catch(error) {
+    alert("Message failed: " + error.message);
+  }
 };
 
 if ("serviceWorker" in navigator) {
-  navigator.serviceWorker.register("./service-worker.js");
+  window.addEventListener("load", () => {
+    navigator.serviceWorker.register("./service-worker.js")
+      .catch(error => console.error("Service Worker:", error));
+  });
 }
 </script>
 </body>
