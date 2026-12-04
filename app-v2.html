@@ -2,219 +2,285 @@
 <!DOCTYPE html>
 <html lang="en">
 <head>
-<meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1">
-<title>RAAZ - Private Messaging</title>
-<meta name="theme-color" content="#101827">
-
-<style>
-*{box-sizing:border-box}
-body{
- margin:0;background:#101827;color:white;
- font-family:Arial,sans-serif;
- min-height:100vh;display:flex;
- align-items:center;justify-content:center;padding:20px
-}
-.card{
- width:100%;max-width:390px;
- background:#19263d;padding:28px;
- border-radius:22px;
- box-shadow:0 10px 35px #0007
-}
-h1{text-align:center;color:#53d6c5;font-size:38px}
-.sub{text-align:center;color:#b8c7d9}
-input{
- width:100%;padding:15px;margin:10px 0;
- border:1px solid #52617c;border-radius:10px;
- background:#101827;color:white;font-size:16px
-}
-button{
- width:100%;padding:15px;margin-top:10px;
- border:0;border-radius:10px;
- background:#6735ed;color:white;
- font-size:17px;font-weight:bold
-}
-button:disabled{opacity:.5}
-#status{
- margin-top:18px;text-align:center;
- color:#53d6c5;overflow-wrap:anywhere
-}
-#otpArea{display:none}
-#loggedIn{display:none;text-align:center}
-.note{font-size:13px;color:#b8c7d9;text-align:center}
-</style>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>RAAZ - Private Messaging</title>
+  <style>
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      min-height: 100vh;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      background: linear-gradient(145deg, #10152f, #29204c);
+      color: white;
+      font-family: Arial, sans-serif;
+      padding: 20px;
+    }
+    .container {
+      width: 100%;
+      max-width: 390px;
+      background: #1d2443;
+      border: 1px solid #414b70;
+      border-radius: 22px;
+      padding: 28px 22px;
+      text-align: center;
+      box-shadow: 0 12px 35px #0006;
+    }
+    h1 {
+      color: #55e5d0;
+      font-size: 38px;
+      margin: 5px 0;
+      letter-spacing: 3px;
+    }
+    .subtitle { color: #bdc7df; margin-bottom: 28px; }
+    input {
+      width: 100%;
+      padding: 15px;
+      margin: 9px 0;
+      border-radius: 10px;
+      border: 1px solid #566487;
+      background: #111a35;
+      color: white;
+      font-size: 16px;
+      outline: none;
+    }
+    button {
+      width: 100%;
+      padding: 15px;
+      margin-top: 12px;
+      border: 0;
+      border-radius: 10px;
+      background: #55e5d0;
+      color: #14213a;
+      font-size: 16px;
+      font-weight: bold;
+      cursor: pointer;
+    }
+    button:disabled { opacity: .5; cursor: not-allowed; }
+    #recaptcha-container {
+      display: flex;
+      justify-content: center;
+      margin: 16px 0;
+      min-height: 10px;
+    }
+    #message {
+      margin-top: 15px;
+      color: #55e5d0;
+      font-size: 14px;
+      line-height: 1.5;
+      overflow-wrap: anywhere;
+    }
+    .hidden { display: none; }
+    .small { color: #aebbd8; font-size: 12px; margin-top: 18px; }
+  </style>
 </head>
 <body>
+  <div class="container">
+    <h1>RAAZ</h1>
+    <div class="subtitle">Your Private World</div>
 
-<div class="card">
-<h1>RAAZ راز</h1>
-<p class="sub">Your Privacy • Our Priority</p>
+    <section id="loginSection">
+      <h2>Phone Login</h2>
+      <input
+        id="phoneNumber"
+        type="tel"
+        placeholder="+12345645678"
+        autocomplete="tel"
+      >
 
-<div id="loginArea">
-<h3>Login with Phone</h3>
+      <div id="recaptcha-container"></div>
 
-<input id="phone" type="tel"
-placeholder="+9665XXXXXXXX"
-autocomplete="tel">
+      <button id="sendOTP" type="button">Send OTP</button>
 
-<div id="recaptcha-container"></div>
+      <div id="otpSection" class="hidden">
+        <input
+          id="otpCode"
+          type="text"
+          inputmode="numeric"
+          maxlength="6"
+          placeholder="Enter 6-digit OTP"
+          autocomplete="one-time-code"
+        >
+        <button id="verifyOTP" type="button">Verify & Login</button>
+      </div>
+    </section>
 
-<button id="sendOTP">Send OTP</button>
+    <section id="welcomeSection" class="hidden">
+      <h2>Welcome to RAAZ!</h2>
+      <p>You are logged in successfully.</p>
+      <button id="logoutButton" type="button">Logout</button>
+    </section>
 
-<div id="otpArea">
-<input id="otp" type="text"
-inputmode="numeric" maxlength="6"
-placeholder="Enter 6-digit OTP">
+    <div id="message" role="status"></div>
+    <div class="small">RAAZ • Private Messaging</div>
+  </div>
 
-<button id="verifyOTP">Verify & Login</button>
-</div>
+  <script type="module">
+    import { initializeApp } from
+      "https://www.gstatic.com/firebasejs/13.4.0/firebase-app.js";
 
-<p class="note">
-Use Firebase test phone numbers during development.
-Do not enter a real number until testing is configured.
-</p>
-</div>
+    import {
+      getAuth,
+      RecaptchaVerifier,
+      signInWithPhoneNumber,
+      onAuthStateChanged,
+      signOut
+    } from
+      "https://www.gstatic.com/firebasejs/13.4.0/firebase-auth.js";
 
-<div id="loggedIn">
-<h2>Welcome to RAAZ!</h2>
-<p id="userInfo"></p>
-<p>Your phone login is successful.</p>
-<button id="logout">Logout</button>
-</div>
+    const firebaseConfig = {
+      apiKey: "AIzaSyDq-bCp8Rtd7ixGQ9lTqwawQ4e9z64vn4c",
+      authDomain: "raaz-7c265.firebaseapp.com",
+      projectId: "raaz-7c265",
+      storageBucket: "raaz-7c265.firebasestorage.app",
+      messagingSenderId: "5997621857",
+      appId: "1:5997621857:web:f659224e125880d63cb020",
+      measurementId: "G-N9P82ZRN5P"
+    };
 
-<div id="status">Ready</div>
-</div>
+    const app = initializeApp(firebaseConfig);
+    const auth = getAuth(app);
 
-<script type="module">
-import { initializeApp }
-from "https://www.gstatic.com/firebasejs/13.4.0/firebase-app.js";
+    const phoneInput = document.getElementById("phoneNumber");
+    const otpInput = document.getElementById("otpCode");
+    const sendButton = document.getElementById("sendOTP");
+    const verifyButton = document.getElementById("verifyOTP");
+    const logoutButton = document.getElementById("logoutButton");
+    const otpSection = document.getElementById("otpSection");
+    const loginSection = document.getElementById("loginSection");
+    const welcomeSection = document.getElementById("welcomeSection");
+    const message = document.getElementById("message");
 
-import {
- getAuth,
- signInWithPhoneNumber,
- RecaptchaVerifier,
- onAuthStateChanged,
- signOut
-} from "https://www.gstatic.com/firebasejs/13.4.0/firebase-auth.js";
+    let confirmationResult = null;
+    let recaptchaVerifier = null;
 
-const firebaseConfig = {
- apiKey: "AIzaSyDq-bCp8Rtd7ixGQ9lTqwawQ4e9z64vn4c",
- authDomain: "raaz-7c265.firebaseapp.com",
- projectId: "raaz-7c265",
- storageBucket: "raaz-7c265.firebasestorage.app",
- messagingSenderId: "5997621857",
- appId: "1:5997621857:web:f659224e125880d63cb020",
- measurementId: "G-N9P82ZRN5P"
-};
+    function showMessage(text, isError = false) {
+      message.textContent = text;
+      message.style.color = isError ? "#ff9292" : "#55e5d0";
+    }
 
-const app = initializeApp(firebaseConfig);
-const auth = getAuth(app);
+    function setBusy(button, busy, normalText) {
+      button.disabled = busy;
+      button.textContent = busy ? "Please wait..." : normalText;
+    }
 
-const phone = document.getElementById("phone");
-const otp = document.getElementById("otp");
-const statusBox = document.getElementById("status");
-const otpArea = document.getElementById("otpArea");
-const loginArea = document.getElementById("loginArea");
-const loggedIn = document.getElementById("loggedIn");
+    async function createRecaptcha() {
+      if (recaptchaVerifier) {
+        recaptchaVerifier.clear();
+      }
 
-let confirmationResult = null;
-let recaptchaVerifier = null;
+      recaptchaVerifier = new RecaptchaVerifier(
+        auth,
+        "recaptcha-container",
+        {
+          size: "normal",
+          callback: () => {
+            showMessage("Verification completed. You can send OTP.");
+          },
+          "expired-callback": () => {
+            showMessage("Verification expired. Please try again.", true);
+          }
+        }
+      );
 
-function status(message){
- statusBox.textContent = message;
-}
+      await recaptchaVerifier.render();
+    }
 
-document.getElementById("sendOTP").onclick = async () => {
- const number = phone.value.trim();
+    sendButton.addEventListener("click", async () => {
+      const phone = phoneInput.value.trim();
 
- if(!/^\+[1-9]\d{7,14}$/.test(number)){
-  status("Enter number with country code, e.g. +9665XXXXXXXX");
-  return;
- }
+      if (!/^\+[1-9]\d{7,14}$/.test(phone)) {
+        showMessage("Enter phone number with country code, e.g. +12345645678", true);
+        return;
+      }
 
- try{
-  status("Preparing verification...");
+      setBusy(sendButton, true, "Send OTP");
+      showMessage("Preparing phone verification...");
 
-  if(recaptchaVerifier){
-   recaptchaVerifier.clear();
-  }
+      try {
+        if (!recaptchaVerifier) {
+          await createRecaptcha();
+        }
 
-  recaptchaVerifier = new RecaptchaVerifier(
-   auth,
-   "recaptcha-container",
-   {size:"normal"}
-  );
+        showMessage("Sending OTP...");
 
-  await recaptchaVerifier.render();
+        confirmationResult = await signInWithPhoneNumber(
+          auth,
+          phone,
+          recaptchaVerifier
+        );
 
-  confirmationResult = await signInWithPhoneNumber(
-   auth, number, recaptchaVerifier
-  );
+        otpSection.classList.remove("hidden");
+        showMessage("OTP request successful. Enter your test code.");
+      } catch (error) {
+        console.error("OTP error:", error);
+        showMessage(
+          "Error: " + (error.message || error.code || "Could not send OTP"),
+          true
+        );
 
-  otpArea.style.display = "block";
-  status("OTP sent. Enter your test code.");
+        if (recaptchaVerifier) {
+          recaptchaVerifier.clear();
+          recaptchaVerifier = null;
+        }
+      } finally {
+        setBusy(sendButton, false, "Send OTP");
+      }
+    });
 
- }catch(error){
-  status("Error: " + error.message);
+    verifyButton.addEventListener("click", async () => {
+      const code = otpInput.value.trim();
 
-  if(recaptchaVerifier){
-   recaptchaVerifier.clear();
-   recaptchaVerifier = null;
-  }
- }
-};
+      if (!confirmationResult) {
+        showMessage("Please request OTP first.", true);
+        return;
+      }
 
-document.getElementById("verifyOTP").onclick = async () => {
- const code = otp.value.trim();
+      if (!/^\d{6}$/.test(code)) {
+        showMessage("Enter the 6-digit OTP.", true);
+        return;
+      }
 
- if(!/^\d{6}$/.test(code)){
-  status("Enter the 6-digit code.");
-  return;
- }
+      setBusy(verifyButton, true, "Verify & Login");
 
- if(!confirmationResult){
-  status("Please request OTP first.");
-  return;
- }
+      try {
+        await confirmationResult.confirm(code);
+        showMessage("Login successful!");
+      } catch (error) {
+        console.error("OTP verification error:", error);
+        showMessage(
+          "Verification error: " + (error.message || error.code),
+          true
+        );
+      } finally {
+        setBusy(verifyButton, false, "Verify & Login");
+      }
+    });
 
- try{
-  status("Verifying OTP...");
+    logoutButton.addEventListener("click", async () => {
+      try {
+        await signOut(auth);
+        confirmationResult = null;
+        otpSection.classList.add("hidden");
+        otpInput.value = "";
+        showMessage("Logged out successfully.");
+      } catch (error) {
+        showMessage("Logout error: " + error.message, true);
+      }
+    });
 
-  await confirmationResult.confirm(code);
-
-  status("Phone verified successfully!");
-
- }catch(error){
-  status("Verification failed: " + error.message);
- }
-};
-
-onAuthStateChanged(auth, user => {
- if(user && !user.isAnonymous){
-  loginArea.style.display = "none";
-  loggedIn.style.display = "block";
-
-  document.getElementById("userInfo").textContent =
-   user.phoneNumber || "Verified user";
-
-  status("You are logged in.");
- }else{
-  loginArea.style.display = "block";
-  loggedIn.style.display = "none";
- }
-});
-
-document.getElementById("logout").onclick = async () => {
- try{
-  await signOut(auth);
-  otpArea.style.display = "none";
-  confirmationResult = null;
-  status("Logged out.");
- }catch(error){
-  status(error.message);
- }
-};
-</script>
-
+    onAuthStateChanged(auth, (user) => {
+      if (user && !user.isAnonymous) {
+        loginSection.classList.add("hidden");
+        welcomeSection.classList.remove("hidden");
+        showMessage("You are logged in successfully.");
+      } else {
+        loginSection.classList.remove("hidden");
+        welcomeSection.classList.add("hidden");
+      }
+    });
+  </script>
 </body>
 </html>
