@@ -4,97 +4,246 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<meta name="theme-color" content="#10152f">
-<meta name="description" content="RAAZ Private Messaging App">
+<meta name="theme-color" content="#300080">
+<meta name="description" content="Raaz by Malik - Private Messaging">
 <link rel="manifest" href="./manifest.json">
 <link rel="icon" href="./icon-192.png">
-<title>RAAZ - Private Chat</title>
+<title>RAAZ by Malik</title>
 
 <style>
 *{box-sizing:border-box}
-body{margin:0;background:#10152f;color:white;font-family:Arial,sans-serif}
-header{background:#1d2443;padding:18px;text-align:center;border-bottom:1px solid #465273}
-header h1{margin:0;color:#55e5d0;font-size:32px;letter-spacing:4px}
-main{max-width:480px;margin:auto;padding:15px}
-.card{background:#1d2443;border:1px solid #414b70;border-radius:15px;padding:17px;margin:13px 0}
-h2{color:#55e5d0}
-input{width:100%;padding:13px;margin:7px 0;border-radius:9px;border:1px solid #566487;background:#111a35;color:white;font-size:16px}
-button{width:100%;padding:13px;margin:6px 0;border:0;border-radius:9px;background:#55e5d0;color:#14213a;font-size:16px;font-weight:bold}
-button.secondary{background:#344265;color:white}
-button:disabled{opacity:.5}
+body{
+ margin:0;background:#f5f2ff;color:#171333;
+ font-family:Arial,sans-serif
+}
+button,input{font:inherit}
+button{cursor:pointer}
 .hidden{display:none!important}
-.small{font-size:13px;color:#bdc7df}
-#message{text-align:center;padding:10px;overflow-wrap:anywhere}
-.person,.chatItem{padding:12px;background:#111a35;border-radius:9px;margin:8px 0}
-.person button,.chatItem button{margin-top:8px}
-#messages{height:320px;overflow-y:auto;background:#111a35;padding:10px;border-radius:10px}
-.msg{padding:10px;margin:8px 0;border-radius:10px;background:#344265;max-width:85%;overflow-wrap:anywhere}
-.mine{margin-left:auto;background:#176b65}
-.msg small{display:block;color:#c7d8e8;font-size:11px;margin-top:5px}
-#chatInput{margin-top:10px}
-.row{display:flex;gap:7px}
-.row input{flex:1;min-width:0}
-.row button{width:95px;flex-shrink:0}
+.small{font-size:13px;color:#aaa}
+main{max-width:650px;margin:auto;padding:14px}
+.brand{
+ background:linear-gradient(135deg,#26006c,#6500d9,#a34cff);
+ color:white;text-align:center;padding:24px 12px 20px;
+ border-radius:0 0 28px 28px;
+ box-shadow:0 5px 20px #4c00a344
+}
+.logo{
+ font-size:42px;font-weight:900;letter-spacing:4px;
+ line-height:1.1
+}
+.by{
+ color:#ffe34d;font-size:20px;font-style:italic;
+ font-weight:bold;margin-top:5px
+}
+.tagline{font-size:13px;color:#eee;margin-top:8px}
+.profilebar{
+ display:flex;align-items:center;justify-content:space-between;
+ gap:10px;margin:18px 0
+}
+.profileinfo{font-weight:bold}
+.username{font-size:13px;color:#777;margin-top:4px}
+.card{
+ background:white;border-radius:19px;padding:17px;
+ margin:14px 0;box-shadow:0 4px 18px #32106b12
+}
+h2{font-size:19px;margin:0 0 14px;color:#39008b}
+input{
+ width:100%;padding:14px;border:1px solid #ddd4f2;
+ border-radius:12px;background:#faf9ff;
+ color:#21143d;font-size:16px;outline:none;margin:6px 0
+}
+input:focus{border-color:#7c35e8}
+.btn{
+ border:0;border-radius:12px;padding:13px 17px;
+ background:linear-gradient(120deg,#4a00a8,#8a35ee);
+ color:white;font-weight:bold
+}
+.btn:disabled{opacity:.5}
+.btn.secondary{background:#eee8fa;color:#39008b}
+.full{width:100%;margin-top:9px}
+#message{
+ text-align:center;padding:10px;overflow-wrap:anywhere;
+ color:#c23c55;font-size:14px
+}
+.person,.chatItem{
+ display:flex;align-items:center;justify-content:space-between;
+ gap:12px;padding:13px 5px;border-bottom:1px solid #eee9f7
+}
+.person strong,.chatItem strong{display:block}
+.person button,.chatItem button{width:auto;white-space:nowrap}
+.avatar{
+ width:46px;height:46px;flex-shrink:0;border-radius:50%;
+ display:grid;place-items:center;color:white;font-weight:bold;
+ background:linear-gradient(135deg,#5a00bd,#bd77ff)
+}
+.personDetails,.chatDetails{flex:1;min-width:0}
+.chatItem{cursor:pointer}
+.chatItem button{padding:9px 12px;font-size:13px}
+.sectionTitle{
+ display:flex;align-items:center;justify-content:space-between;
+ margin-bottom:12px
+}
+#chatList{min-height:45px}
+#chatSection{
+ position:fixed;inset:0;z-index:20;
+ background:#f8f5ff;display:flex;flex-direction:column;
+ max-width:650px;margin:auto;width:100%;height:100dvh
+}
+.chatTop{
+ background:linear-gradient(135deg,#27006c,#7200d8);
+ color:white;padding:12px 15px;
+ display:flex;align-items:center;gap:12px;
+ box-shadow:0 3px 12px #32106b33
+}
+.back{
+ border:0;background:transparent;color:white;
+ font-size:27px;padding:4px 8px
+}
+.chatBrand{font-size:18px;font-weight:900;letter-spacing:2px}
+.chatBy{font-size:11px;color:#ffe34d;font-style:italic}
+.chatPerson{flex:1;min-width:0}
+.chatPerson strong{display:block;font-size:16px}
+.chatPerson small{color:#e5d4ff}
+.chatBody{
+ flex:1;overflow-y:auto;padding:16px 12px;
+ background-color:#f7f2ff;
+ background-image:radial-gradient(#e6d8ff 1px,transparent 1px);
+ background-size:19px 19px
+}
+#messages{display:flex;flex-direction:column;gap:9px}
+.msg{
+ max-width:83%;width:fit-content;
+ background:white;color:#21143d;
+ border-radius:17px 17px 17px 5px;
+ padding:11px 14px;overflow-wrap:anywhere;
+ box-shadow:0 2px 7px #32106b12
+}
+.msg.mine{
+ align-self:flex-end;
+ background:#d9ffc9;
+ border-radius:17px 17px 5px 17px
+}
+.msg small{
+ display:block;text-align:right;color:#777;
+ font-size:10px;margin-top:5px
+}
+.chatComposer{
+ display:flex;align-items:center;gap:8px;
+ padding:10px;background:white;
+ border-top:1px solid #e9e0f7
+}
+.chatComposer input{
+ flex:1;min-width:0;margin:0;border-radius:25px;
+ background:#f7f4fc
+}
+.send{
+ width:48px;height:48px;border:0;border-radius:50%;
+ background:#6500d5;color:white;font-size:20px;
+ flex-shrink:0
+}
+.footerBrand{
+ text-align:center;padding:10px;color:#4b168d;
+ font-weight:900;letter-spacing:3px
+}
+.footerBrand span{
+ display:block;font-size:12px;color:#a16b00;
+ letter-spacing:0;font-style:italic
+}
+@media(min-width:600px){
+ body{padding-bottom:25px}
+ .brand{margin:0 12px}
+}
 </style>
 </head>
 
 <body>
-<header>
-<h1>RAAZ</h1>
-<p>Your Private World</p>
+
+<header class="brand">
+ <div class="logo">RAAZ</div>
+ <div class="by">by Malik</div>
+ <div class="tagline">Chat Privately... Always</div>
 </header>
 
 <main>
 
 <section id="loading" class="card">
-<h2>RAAZ Demo</h2>
-<p>Connecting securely...</p>
+ <h2>RAAZ by Malik</h2>
+ <p>Connecting securely...</p>
 </section>
 
 <section id="profileSection" class="card hidden">
-<h2>Create Demo Profile</h2>
-<p class="small">Choose your own name and username.</p>
-<input id="fullName" maxlength="40" placeholder="Your Name">
-<input id="username" maxlength="20" placeholder="Username e.g. malik123">
-<button id="createProfile">Create Profile</button>
+ <h2>Create Your Profile</h2>
+ <p class="small">Choose your name and username.</p>
+ <input id="fullName" maxlength="40" placeholder="Your name">
+ <input id="username" maxlength="20" placeholder="Username e.g. malik123">
+ <button class="btn full" id="createProfile">Create Profile</button>
 </section>
 
 <section id="dashboard" class="hidden">
-<div class="card">
-<h2>Welcome to RAAZ</h2>
-<p id="dashName"></p>
-<p id="dashUsername" style="color:#55e5d0"></p>
-<button class="secondary" id="logoutButton">Reset Demo Account</button>
-</div>
 
-<div class="card">
-<h2>Find People</h2>
-<input id="searchUsername" placeholder="Enter username">
-<button id="searchButton">Search User</button>
-<div id="searchResult"></div>
-</div>
+ <div class="profilebar card">
+  <div>
+   <div class="profileinfo" id="dashName"></div>
+   <div class="username" id="dashUsername"></div>
+  </div>
+  <button class="btn secondary" id="logoutButton">Reset Demo</button>
+ </div>
 
-<div class="card">
-<h2>My Chats</h2>
-<div id="chatList">
-<p class="small">Your conversations will appear here.</p>
-</div>
-</div>
+ <section class="card">
+  <div class="sectionTitle">
+   <h2>Find People</h2>
+  </div>
+  <input id="searchUsername" placeholder="Search by username">
+  <button class="btn full" id="searchButton">Search People</button>
+  <div id="searchResult"></div>
+ </section>
 
-<section id="chatSection" class="card hidden">
-<h2 id="chatTitle">Chat</h2>
-<div id="messages"></div>
-<div class="row">
-<input id="chatInput" maxlength="3000" placeholder="Write a message...">
-<button id="sendButton">Send</button>
-</div>
-<button class="secondary" id="closeChat">Close Chat</button>
-</section>
+ <section class="card">
+  <div class="sectionTitle">
+   <h2>My Chats</h2>
+   <span class="small">Conversations</span>
+  </div>
+  <div id="chatList">
+   <p class="small">Your conversations will appear here.</p>
+  </div>
+ </section>
+
+ <div class="footerBrand">
+  RAAZ
+  <span>by Malik</span>
+ </div>
 </section>
 
 <div id="message"></div>
-
 </main>
+
+<!-- SEPARATE CHAT ROOM -->
+<section id="chatSection" class="hidden">
+
+ <header class="chatTop">
+  <button class="back" id="closeChat" aria-label="Back">‹</button>
+  <div class="avatar">R</div>
+  <div class="chatPerson">
+   <strong id="chatTitle">Chat</strong>
+   <small>Private conversation</small>
+  </div>
+  <div style="font-size:21px">⋮</div>
+ </header>
+
+ <div class="chatBody">
+  <div id="messages"></div>
+ </div>
+
+ <div class="chatComposer">
+  <input id="chatInput" maxlength="3000"
+   placeholder="Type a message...">
+  <button class="send" id="sendButton" aria-label="Send">➤</button>
+ </div>
+
+ <div class="footerBrand">
+  RAAZ <span>by Malik</span>
+ </div>
+</section>
 
 <script type="module">
 
@@ -102,40 +251,26 @@ import {initializeApp}
 from "https://www.gstatic.com/firebasejs/13.4.0/firebase-app.js";
 
 import {
-getAuth,
-signInAnonymously,
-onAuthStateChanged,
-signOut
+ getAuth,signInAnonymously,onAuthStateChanged,signOut
 } from "https://www.gstatic.com/firebasejs/13.4.0/firebase-auth.js";
 
 import {
-getFirestore,
-doc,
-getDoc,
-runTransaction,
-collection,
-addDoc,
-setDoc,
-query,
-where,
-onSnapshot,
-serverTimestamp
+ getFirestore,doc,getDoc,runTransaction,collection,
+ addDoc,setDoc,query,where,onSnapshot,serverTimestamp
 } from "https://www.gstatic.com/firebasejs/13.4.0/firebase-firestore.js";
 
-
 const app=initializeApp({
-apiKey:"AIzaSyDq-bCp8Rtd7ixGQ9lTqwawQ4e9z64vn4c",
-authDomain:"raaz-7c265.firebaseapp.com",
-projectId:"raaz-7c265",
-storageBucket:"raaz-7c265.firebasestorage.app",
-messagingSenderId:"5997621857",
-appId:"1:5997621857:web:f659224e125880d63cb020",
-measurementId:"G-N9P82ZRN5P"
+ apiKey:"AIzaSyDq-bCp8Rtd7ixGQ9lTqwawQ4e9z64vn4c",
+ authDomain:"raaz-7c265.firebaseapp.com",
+ projectId:"raaz-7c265",
+ storageBucket:"raaz-7c265.firebasestorage.app",
+ messagingSenderId:"5997621857",
+ appId:"1:5997621857:web:f659224e125880d63cb020",
+ measurementId:"G-N9P82ZRN5P"
 });
 
 const auth=getAuth(app);
 const db=getFirestore(app);
-
 const $=id=>document.getElementById(id);
 
 let currentUser=null;
@@ -146,442 +281,386 @@ let chatListener=null;
 let starting=false;
 
 function showMessage(text,error=false){
-$("message").textContent=text;
-$("message").style.color=error?"#ff9292":"#55e5d0";
+ $("message").textContent=text;
+ $("message").style.color=error?"#d43c58":"#5c20b0";
 }
 
 function showDashboard(profile){
-currentProfile=profile;
-
-$("loading").classList.add("hidden");
-$("profileSection").classList.add("hidden");
-$("dashboard").classList.remove("hidden");
-
-$("dashName").textContent=profile.name;
-$("dashUsername").textContent="@"+profile.username;
+ currentProfile=profile;
+ $("loading").classList.add("hidden");
+ $("profileSection").classList.add("hidden");
+ $("dashboard").classList.remove("hidden");
+ $("dashName").textContent=profile.name;
+ $("dashUsername").textContent="@"+profile.username;
 }
 
 async function loadUser(user){
-currentUser=user;
+ currentUser=user;
+ $("loading").classList.add("hidden");
 
-$("loading").classList.add("hidden");
-
-try{
-const snap=await getDoc(doc(db,"users",user.uid));
-
-if(snap.exists()){
-showDashboard(snap.data());
-listenChats();
-}else{
-$("profileSection").classList.remove("hidden");
-}
-}catch(e){
-showMessage("Profile error: "+e.message,true);
-}
+ try{
+  const snap=await getDoc(doc(db,"users",user.uid));
+  if(snap.exists()){
+   showDashboard(snap.data());
+   listenChats();
+  }else{
+   $("profileSection").classList.remove("hidden");
+  }
+ }catch(e){
+  showMessage("Profile error: "+e.message,true);
+ }
 }
 
-
-// ANONYMOUS DEMO LOGIN
-
+// DEMO LOGIN
 onAuthStateChanged(auth,async user=>{
+ if(starting)return;
 
-if(starting)return;
+ if(user && !user.isAnonymous){
+  starting=true;
+  try{await signOut(auth)}catch(e){showMessage(e.message,true)}
+  starting=false;
+  return;
+ }
 
-if(user && !user.isAnonymous){
-starting=true;
-try{
-await signOut(auth);
-}catch(e){
-showMessage(e.message,true);
-}
-starting=false;
-return;
-}
+ if(user && user.isAnonymous){
+  await loadUser(user);
+  return;
+ }
 
-if(user && user.isAnonymous){
-await loadUser(user);
-return;
-}
-
-starting=true;
-
-try{
-const result=await signInAnonymously(auth);
-await loadUser(result.user);
-}catch(e){
-$("loading").classList.remove("hidden");
-showMessage("Login error: "+e.message,true);
-}
-
-starting=false;
-
+ starting=true;
+ try{
+  const result=await signInAnonymously(auth);
+  await loadUser(result.user);
+ }catch(e){
+  showMessage("Login error: "+e.message,true);
+ }
+ starting=false;
 });
-
 
 // CREATE PROFILE
-
 $("createProfile").onclick=async()=>{
+ const name=$("fullName").value.trim();
+ const username=$("username").value.trim().toLowerCase();
 
-const name=$("fullName").value.trim();
-const username=$("username").value.trim().toLowerCase();
+ if(!currentUser){
+  showMessage("Please wait for demo login.",true);
+  return;
+ }
+ if(name.length<2){
+  showMessage("Enter your name.",true);
+  return;
+ }
+ if(!/^[a-z0-9_]{4,20}$/.test(username)){
+  showMessage("Username must be 4-20 letters, numbers or underscore.",true);
+  return;
+ }
 
-if(!currentUser){
-showMessage("Please wait for demo login.",true);
-return;
-}
+ $("createProfile").disabled=true;
 
-if(name.length<2){
-showMessage("Enter your name.",true);
-return;
-}
+ try{
+  await runTransaction(db,async tx=>{
+   const userRef=doc(db,"users",currentUser.uid);
+   const nameRef=doc(db,"usernames",username);
+   const userSnap=await tx.get(userRef);
+   const nameSnap=await tx.get(nameRef);
 
-if(!/^[a-z0-9_]{4,20}$/.test(username)){
-showMessage("Username must be 4-20 letters, numbers or underscore.",true);
-return;
-}
+   if(userSnap.exists())throw new Error("Profile already exists.");
+   if(nameSnap.exists())throw new Error("Username already taken.");
 
-$("createProfile").disabled=true;
+   tx.set(nameRef,{uid:currentUser.uid});
+   tx.set(userRef,{
+    name:name,
+    username:username,
+    createdAt:serverTimestamp()
+   });
+  });
 
-try{
-
-await runTransaction(db,async tx=>{
-
-const userRef=doc(db,"users",currentUser.uid);
-const nameRef=doc(db,"usernames",username);
-
-const userSnap=await tx.get(userRef);
-const nameSnap=await tx.get(nameRef);
-
-if(userSnap.exists()){
-throw new Error("Profile already exists.");
-}
-
-if(nameSnap.exists()){
-throw new Error("Username already taken. Choose another.");
-}
-
-tx.set(nameRef,{uid:currentUser.uid});
-
-tx.set(userRef,{
-name:name,
-username:username,
-createdAt:serverTimestamp()
-});
-
-});
-
-await loadUser(currentUser);
-listenChats();
-showMessage("Demo profile created!");
-
-}catch(e){
-showMessage(e.message,true);
-}finally{
-$("createProfile").disabled=false;
-}
+  await loadUser(currentUser);
+  listenChats();
+  showMessage("Profile created!");
+ }catch(e){
+  showMessage(e.message,true);
+ }finally{
+  $("createProfile").disabled=false;
+ }
 };
-
 
 // FIND PEOPLE
-
 $("searchButton").onclick=async()=>{
+ const username=$("searchUsername").value.trim().toLowerCase();
 
-const username=$("searchUsername").value.trim().toLowerCase();
+ if(!/^[a-z0-9_]{4,20}$/.test(username)){
+  $("searchResult").textContent="Enter a valid username.";
+  return;
+ }
 
-if(!/^[a-z0-9_]{4,20}$/.test(username)){
-$("searchResult").textContent="Enter a valid username.";
-return;
-}
+ $("searchResult").textContent="Searching...";
 
-$("searchResult").textContent="Searching...";
+ try{
+  const nameSnap=await getDoc(doc(db,"usernames",username));
 
-try{
+  if(!nameSnap.exists()){
+   $("searchResult").textContent="User not found.";
+   return;
+  }
 
-const nameSnap=await getDoc(doc(db,"usernames",username));
+  const uid=nameSnap.data().uid;
+  if(uid===currentUser.uid){
+   $("searchResult").textContent="This is your own username.";
+   return;
+  }
 
-if(!nameSnap.exists()){
-$("searchResult").textContent="User not found.";
-return;
-}
+  const profileSnap=await getDoc(doc(db,"users",uid));
+  if(!profileSnap.exists()){
+   $("searchResult").textContent="Profile unavailable.";
+   return;
+  }
 
-const uid=nameSnap.data().uid;
+  const profile=profileSnap.data();
+  $("searchResult").innerHTML="";
 
-if(uid===currentUser.uid){
-$("searchResult").textContent="This is your own username.";
-return;
-}
+  const person=document.createElement("div");
+  person.className="person";
 
-const profileSnap=await getDoc(doc(db,"users",uid));
+  const details=document.createElement("div");
+  details.className="personDetails";
+  const title=document.createElement("strong");
+  title.textContent=profile.name;
+  const handle=document.createElement("span");
+  handle.className="small";
+  handle.textContent="@"+profile.username;
+  details.append(title,handle);
 
-if(!profileSnap.exists()){
-$("searchResult").textContent="Profile unavailable.";
-return;
-}
+  const button=document.createElement("button");
+  button.className="btn";
+  button.textContent="Start Chat";
+  button.onclick=()=>startChat(uid,profile);
 
-const profile=profileSnap.data();
+  person.append(details,button);
+  $("searchResult").append(person);
 
-$("searchResult").innerHTML="";
-
-const person=document.createElement("div");
-person.className="person";
-
-const title=document.createElement("strong");
-title.textContent=profile.name+" (@"+profile.username+")";
-
-const button=document.createElement("button");
-button.textContent="Start Chat";
-button.onclick=()=>startChat(uid,profile);
-
-person.append(title,button);
-$("searchResult").append(person);
-
-}catch(e){
-$("searchResult").textContent="Search error: "+e.message;
-}
+ }catch(e){
+  $("searchResult").textContent="Search error: "+e.message;
+ }
 };
 
-
 // START OR OPEN CHAT
-
 async function startChat(otherUid,otherProfile){
+ const ids=[currentUser.uid,otherUid].sort();
+ const chatId=ids.join("_");
+ const chatRef=doc(db,"chats",chatId);
 
-const ids=[currentUser.uid,otherUid].sort();
-const chatId=ids.join("_");
-const chatRef=doc(db,"chats",chatId);
+ try{
+  const snap=await getDoc(chatRef);
 
-try{
+  if(!snap.exists()){
+   try{
+    await setDoc(chatRef,{
+     participants:ids,
+     createdAt:serverTimestamp()
+    });
+   }catch(e){
+    const check=await getDoc(chatRef);
+    if(!check.exists())throw e;
+   }
+  }
 
-const snap=await getDoc(chatRef);
+  openChat(chatId,otherProfile);
 
-if(!snap.exists()){
-try{
-await setDoc(chatRef,{
-participants:ids,
-createdAt:serverTimestamp()
-});
-}catch(e){
-const check=await getDoc(chatRef);
-if(!check.exists())throw e;
-}
-}
-
-openChat(chatId,otherProfile);
-
-}catch(e){
-showMessage("Chat error: "+e.message,true);
-}
+ }catch(e){
+  showMessage("Chat error: "+e.message,true);
+ }
 }
 
-
-// OPEN CHAT AND LISTEN TO MESSAGES
-
+// OPEN SEPARATE CHAT ROOM
 function openChat(chatId,otherProfile){
+ if(messageListener){
+  messageListener();
+  messageListener=null;
+ }
 
-if(messageListener){
-messageListener();
-messageListener=null;
+ activeChat=chatId;
+ $("dashboard").classList.add("hidden");
+ $("chatSection").classList.remove("hidden");
+ $("chatTitle").textContent=otherProfile.name;
+ $("messages").innerHTML="";
+
+ const messagesRef=collection(db,"chats",chatId,"messages");
+
+ messageListener=onSnapshot(messagesRef,snapshot=>{
+  const items=[];
+  snapshot.forEach(d=>items.push({id:d.id,...d.data()}));
+
+  items.sort((a,b)=>{
+   const at=a.createdAt?.toMillis?.()||0;
+   const bt=b.createdAt?.toMillis?.()||0;
+   return at-bt;
+  });
+
+  $("messages").innerHTML="";
+
+  items.forEach(item=>{
+   const bubble=document.createElement("div");
+   bubble.className="msg"+(item.senderId===currentUser.uid?" mine":"");
+
+   const content=document.createElement("span");
+   content.textContent=item.text;
+
+   const label=document.createElement("small");
+   label.textContent=item.senderId===currentUser.uid?"You":"Other user";
+
+   bubble.append(content,label);
+   $("messages").append(bubble);
+  });
+
+  const body=document.querySelector(".chatBody");
+  body.scrollTop=body.scrollHeight;
+
+ },error=>{
+  showMessage("Message loading error: "+error.message,true);
+ });
 }
-
-activeChat=chatId;
-
-$("chatSection").classList.remove("hidden");
-$("chatTitle").textContent=otherProfile.name+" (@"+otherProfile.username+")";
-$("messages").innerHTML="";
-
-const messagesRef=collection(db,"chats",chatId,"messages");
-
-messageListener=onSnapshot(messagesRef,snapshot=>{
-
-const items=[];
-
-snapshot.forEach(d=>{
-items.push({id:d.id,...d.data()});
-});
-
-items.sort((a,b)=>{
-const at=a.createdAt?.toMillis?.()||0;
-const bt=b.createdAt?.toMillis?.()||0;
-return at-bt;
-});
-
-$("messages").innerHTML="";
-
-items.forEach(item=>{
-
-const bubble=document.createElement("div");
-bubble.className="msg"+(item.senderId===currentUser.uid?" mine":"");
-
-const content=document.createElement("span");
-content.textContent=item.text;
-
-const label=document.createElement("small");
-label.textContent=item.senderId===currentUser.uid?"You":"Other user";
-
-bubble.append(content,label);
-$("messages").append(bubble);
-
-});
-
-$("messages").scrollTop=$("messages").scrollHeight;
-
-},error=>{
-showMessage("Message loading error: "+error.message,true);
-});
-
-$("chatSection").scrollIntoView({behavior:"smooth"});
-
-}
-
 
 // SEND MESSAGE
-
 async function sendMessage(){
+ const text=$("chatInput").value.trim();
+ if(!text||!activeChat)return;
 
-const text=$("chatInput").value.trim();
+ $("sendButton").disabled=true;
 
-if(!text||!activeChat)return;
-
-$("sendButton").disabled=true;
-
-try{
-
-await addDoc(
-collection(db,"chats",activeChat,"messages"),
-{
-senderId:currentUser.uid,
-text:text,
-createdAt:serverTimestamp()
-}
-);
-
-$("chatInput").value="";
-
-}catch(e){
-showMessage("Send error: "+e.message,true);
-}finally{
-$("sendButton").disabled=false;
-}
+ try{
+  await addDoc(
+   collection(db,"chats",activeChat,"messages"),
+   {
+    senderId:currentUser.uid,
+    text:text,
+    createdAt:serverTimestamp()
+   }
+  );
+  $("chatInput").value="";
+ }catch(e){
+  showMessage("Send error: "+e.message,true);
+ }finally{
+  $("sendButton").disabled=false;
+ }
 }
 
 $("sendButton").onclick=sendMessage;
-
 $("chatInput").addEventListener("keydown",e=>{
-if(e.key==="Enter")sendMessage();
+ if(e.key==="Enter")sendMessage();
 });
 
+// BACK TO DASHBOARD
 $("closeChat").onclick=()=>{
-if(messageListener){
-messageListener();
-messageListener=null;
-}
-activeChat=null;
-$("chatSection").classList.add("hidden");
+ if(messageListener){
+  messageListener();
+  messageListener=null;
+ }
+ activeChat=null;
+ $("chatSection").classList.add("hidden");
+ $("dashboard").classList.remove("hidden");
 };
-
 
 // MY CHATS
-
 function listenChats(){
+ if(chatListener){
+  chatListener();
+  chatListener=null;
+ }
 
-if(chatListener){
-chatListener();
-chatListener=null;
+ const q=query(
+  collection(db,"chats"),
+  where("participants","array-contains",currentUser.uid)
+ );
+
+ chatListener=onSnapshot(q,async snapshot=>{
+  $("chatList").innerHTML="";
+
+  if(snapshot.empty){
+   $("chatList").textContent="No chats yet. Find someone to start.";
+   return;
+  }
+
+  for(const chatDoc of snapshot.docs){
+   const chat=chatDoc.data();
+   const otherUid=chat.participants.find(id=>id!==currentUser.uid);
+   if(!otherUid)continue;
+
+   try{
+    const userSnap=await getDoc(doc(db,"users",otherUid));
+    if(!userSnap.exists())continue;
+
+    const profile=userSnap.data();
+
+    const item=document.createElement("div");
+    item.className="chatItem";
+
+    const avatar=document.createElement("div");
+    avatar.className="avatar";
+    avatar.textContent=profile.name.charAt(0).toUpperCase();
+
+    const details=document.createElement("div");
+    details.className="chatDetails";
+
+    const title=document.createElement("strong");
+    title.textContent=profile.name;
+
+    const handle=document.createElement("span");
+    handle.className="small";
+    handle.textContent="@"+profile.username;
+
+    details.append(title,handle);
+
+    const button=document.createElement("button");
+    button.className="btn";
+    button.textContent="Open";
+    button.onclick=()=>startChat(otherUid,profile);
+
+    item.append(avatar,details,button);
+    $("chatList").append(item);
+
+   }catch(e){
+    console.error(e);
+   }
+  }
+
+ },error=>{
+  showMessage("Chat list error: "+error.message,true);
+ });
 }
-
-const q=query(
-collection(db,"chats"),
-where("participants","array-contains",currentUser.uid)
-);
-
-chatListener=onSnapshot(q,async snapshot=>{
-
-$("chatList").innerHTML="";
-
-if(snapshot.empty){
-$("chatList").textContent="No chats yet. Find someone to start.";
-return;
-}
-
-for(const chatDoc of snapshot.docs){
-
-const chat=chatDoc.data();
-const otherUid=chat.participants.find(id=>id!==currentUser.uid);
-
-if(!otherUid)continue;
-
-try{
-
-const userSnap=await getDoc(doc(db,"users",otherUid));
-
-if(!userSnap.exists())continue;
-
-const profile=userSnap.data();
-
-const item=document.createElement("div");
-item.className="chatItem";
-
-const title=document.createElement("strong");
-title.textContent=profile.name+" (@"+profile.username+")";
-
-const button=document.createElement("button");
-button.textContent="Open Chat";
-button.onclick=()=>startChat(otherUid,profile);
-
-item.append(title,button);
-$("chatList").append(item);
-
-}catch(e){
-console.error(e);
-}
-
-}
-
-},error=>{
-showMessage("Chat list error: "+error.message,true);
-});
-
-}
-
 
 // RESET DEMO ACCOUNT
-
 $("logoutButton").onclick=async()=>{
+ if(!confirm("Reset this demo account? Your old profile and chats will remain saved.")){
+  return;
+ }
 
-if(!confirm("Reset this demo account? Your old profile and chats will remain saved.")){
-return;
-}
+ try{
+  if(messageListener)messageListener();
+  if(chatListener)chatListener();
 
-try{
+  await signOut(auth);
 
-if(messageListener)messageListener();
-if(chatListener)chatListener();
+  currentUser=null;
+  currentProfile=null;
+  activeChat=null;
 
-await signOut(auth);
+  $("dashboard").classList.add("hidden");
+  $("profileSection").classList.add("hidden");
+  $("loading").classList.remove("hidden");
 
-currentUser=null;
-currentProfile=null;
-activeChat=null;
-
-$("dashboard").classList.add("hidden");
-$("profileSection").classList.add("hidden");
-$("loading").classList.remove("hidden");
-
-showMessage("Starting a new demo account...");
-
-}catch(e){
-showMessage(e.message,true);
-}
-
+  showMessage("Starting a new demo account...");
+ }catch(e){
+  showMessage(e.message,true);
+ }
 };
 
-
 // SERVICE WORKER
-
 if("serviceWorker" in navigator){
-window.addEventListener("load",()=>{
-navigator.serviceWorker.register("./service-worker.js",{scope:"./"})
-.catch(e=>console.error("Service worker:",e));
-});
+ window.addEventListener("load",()=>{
+  navigator.serviceWorker.register("./service-worker.js",{scope:"./"})
+  .catch(e=>console.error("Service worker:",e));
+ });
 }
 
 </script>
