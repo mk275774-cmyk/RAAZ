@@ -7,42 +7,35 @@
 <title>RAAZ - Private Messaging</title>
 <style>
 *{box-sizing:border-box}
-body{
- margin:0;min-height:100vh;display:flex;align-items:center;
- justify-content:center;padding:18px;
- background:linear-gradient(145deg,#10152f,#29204c);
- color:white;font-family:Arial,sans-serif
-}
-.card{
- width:100%;max-width:400px;background:#1d2443;
- border:1px solid #414b70;border-radius:22px;
- padding:25px 20px;text-align:center;
- box-shadow:0 12px 35px #0006
-}
-h1{color:#55e5d0;font-size:38px;letter-spacing:3px}
-input{
- width:100%;padding:15px;margin:9px 0;
- border-radius:10px;border:1px solid #566487;
- background:#111a35;color:white;font-size:16px
-}
-button{
- width:100%;padding:15px;margin-top:12px;
- border:0;border-radius:10px;background:#55e5d0;
- color:#14213a;font-size:16px;font-weight:bold
-}
+body{margin:0;background:#10152f;color:white;font-family:Arial,sans-serif}
+header{background:#1d2443;padding:20px;text-align:center;border-bottom:1px solid #465273}
+header h1{margin:0;color:#55e5d0;font-size:34px;letter-spacing:4px}
+header p{margin:5px;color:#bdc7df}
+main{max-width:480px;margin:auto;padding:18px}
+.card{background:#1d2443;border:1px solid #414b70;border-radius:17px;padding:20px;margin:14px 0}
+h2{color:#55e5d0}
+input{width:100%;padding:14px;margin:8px 0;border-radius:9px;border:1px solid #566487;background:#111a35;color:white;font-size:16px}
+button{width:100%;padding:14px;margin:7px 0;border:0;border-radius:9px;background:#55e5d0;color:#14213a;font-size:16px;font-weight:bold;cursor:pointer}
+button.secondary{background:#344265;color:white}
 button:disabled{opacity:.5}
-#message{margin-top:15px;font-size:14px;overflow-wrap:anywhere}
-.hidden{display:none}
-.small{color:#aebbd8;font-size:12px;margin-top:18px}
-.username{color:#55e5d0;font-size:20px}
+.menu{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+.menu button{min-height:90px;font-size:16px}
+.small{color:#bdc7df;font-size:13px}
+.hidden{display:none!important}
+#message{padding:10px;text-align:center;overflow-wrap:anywhere}
+#recaptcha-container{display:flex;justify-content:center;margin:12px}
+#chatMessages{height:230px;overflow-y:auto;background:#111a35;border-radius:10px;padding:12px;text-align:left}
+.msg{background:#344265;padding:10px;border-radius:9px;margin:8px 0;overflow-wrap:anywhere}
 </style>
 </head>
 <body>
-<div class="card">
+<header>
 <h1>RAAZ</h1>
-<p style="color:#bdc7df">Your Private World</p>
+<p>Your Private World</p>
+</header>
 
-<section id="loginSection">
+<main>
+<section id="loginSection" class="card">
 <h2>Phone Login</h2>
 <input id="phone" type="tel" placeholder="+12345645678">
 <div id="recaptcha-container"></div>
@@ -53,180 +46,215 @@ button:disabled{opacity:.5}
 </div>
 </section>
 
-<section id="profileSection" class="hidden">
+<section id="profileSection" class="card hidden">
 <h2>Create Your Profile</h2>
 <input id="fullName" maxlength="40" placeholder="Your Name">
 <input id="username" maxlength="20" placeholder="Username e.g. malik123">
-<p class="small">Username میں صرف English letters، numbers اور underscore استعمال کریں۔</p>
 <button id="saveProfile">Create Profile</button>
 </section>
 
-<section id="welcomeSection" class="hidden">
-<h2>Welcome to RAAZ!</h2>
-<p id="displayName"></p>
-<p class="username" id="displayUsername"></p>
-<p class="small">Your profile is ready.</p>
-<button id="logoutButton">Logout</button>
-</section>
-
-<div id="message" role="status"></div>
-<div class="small">RAAZ • Private Messaging</div>
+<section id="dashboard" class="hidden">
+<div class="card">
+<h2>Welcome to RAAZ</h2>
+<p id="dashName"></p>
+<p id="dashUsername" style="color:#55e5d0"></p>
 </div>
 
+<div class="menu">
+<button onclick="openPage('profilePage')">👤<br>My Profile</button>
+<button onclick="openPage('findPage')">🔍<br>Find People</button>
+<button onclick="openPage('chatsPage')">💬<br>Chats</button>
+<button onclick="openPage('callsPage')">📞<br>Audio Call</button>
+<button onclick="openPage('callsPage')">📹<br>Video Call</button>
+<button onclick="openPage('settingsPage')">⚙️<br>Settings</button>
+</div>
+
+<section id="profilePage" class="card hidden">
+<h2>My Profile</h2>
+<p id="profileName"></p>
+<p id="profileUsername" style="color:#55e5d0"></p>
+<button class="secondary" onclick="openPage('dashboardHome')">Back</button>
+</section>
+
+<section id="findPage" class="card hidden">
+<h2>Find People</h2>
+<input id="searchUsername" placeholder="Enter username">
+<button id="searchButton">Search</button>
+<div id="searchResult"></div>
+<button class="secondary" onclick="openPage('dashboardHome')">Back</button>
+</section>
+
+<section id="chatsPage" class="card hidden">
+<h2>Chats</h2>
+<p class="small">Your private conversations will appear here.</p>
+<button class="secondary" onclick="openPage('dashboardHome')">Back</button>
+</section>
+
+<section id="callsPage" class="card hidden">
+<h2>Calls</h2>
+<p>Audio and Video Calling</p>
+<p class="small">Calling feature is under development.</p>
+<button class="secondary" onclick="openPage('dashboardHome')">Back</button>
+</section>
+
+<section id="settingsPage" class="card hidden">
+<h2>Settings</h2>
+<p>RAAZ Account Settings</p>
+<button id="logoutButton">Logout</button>
+<button class="secondary" onclick="openPage('dashboardHome')">Back</button>
+</section>
+
+<div id="dashboardHome"></div>
+</section>
+
+<div id="message"></div>
+</main>
+
 <script type="module">
-import {initializeApp} from
-"https://www.gstatic.com/firebasejs/13.4.0/firebase-app.js";
+import {initializeApp} from "https://www.gstatic.com/firebasejs/13.4.0/firebase-app.js";
+import {getAuth,RecaptchaVerifier,signInWithPhoneNumber,onAuthStateChanged,signOut} from "https://www.gstatic.com/firebasejs/13.4.0/firebase-auth.js";
+import {getFirestore,doc,getDoc,runTransaction} from "https://www.gstatic.com/firebasejs/13.4.0/firebase-firestore.js";
 
-import {
- getAuth,RecaptchaVerifier,signInWithPhoneNumber,
- onAuthStateChanged,signOut
-} from
-"https://www.gstatic.com/firebasejs/13.4.0/firebase-auth.js";
+const app=initializeApp({
+apiKey:"AIzaSyDq-bCp8Rtd7ixGQ9lTqwawQ4e9z64vn4c",
+authDomain:"raaz-7c265.firebaseapp.com",
+projectId:"raaz-7c265",
+storageBucket:"raaz-7c265.firebasestorage.app",
+messagingSenderId:"5997621857",
+appId:"1:5997621857:web:f659224e125880d63cb020",
+measurementId:"G-N9P82ZRN5P"
+});
 
-import {
- getFirestore,doc,getDoc,runTransaction
-} from
-"https://www.gstatic.com/firebasejs/13.4.0/firebase-firestore.js";
-
-const firebaseConfig={
- apiKey:"AIzaSyDq-bCp8Rtd7ixGQ9lTqwawQ4e9z64vn4c",
- authDomain:"raaz-7c265.firebaseapp.com",
- projectId:"raaz-7c265",
- storageBucket:"raaz-7c265.firebasestorage.app",
- messagingSenderId:"5997621857",
- appId:"1:5997621857:web:f659224e125880d63cb020",
- measurementId:"G-N9P82ZRN5P"
-};
-
-const app=initializeApp(firebaseConfig);
 const auth=getAuth(app);
 const db=getFirestore(app);
-
 const $=id=>document.getElementById(id);
-let verifier=null;
-let confirmation=null;
+let verifier=null,confirmation=null,currentProfile=null;
 
-function msg(text,error=false){
- $("message").textContent=text;
- $("message").style.color=error?"#ff9292":"#55e5d0";
+function message(t,error=false){
+$("message").textContent=t;
+$("message").style.color=error?"#ff9292":"#55e5d0";
 }
 
-function show(section){
- ["loginSection","profileSection","welcomeSection"].forEach(id=>{
-  $(id).classList.toggle("hidden",id!==section);
- });
+window.openPage=(id)=>{
+["profilePage","findPage","chatsPage","callsPage","settingsPage"]
+.forEach(x=>$(x).classList.add("hidden"));
+if(id!=="dashboardHome") $(id).classList.remove("hidden");
+};
+
+async function captcha(){
+if(verifier) verifier.clear();
+verifier=new RecaptchaVerifier(auth,"recaptcha-container",{size:"normal"});
+await verifier.render();
 }
 
-async function setupCaptcha(){
- if(verifier) verifier.clear();
- verifier=new RecaptchaVerifier(auth,"recaptcha-container",{
-  size:"normal"
- });
- await verifier.render();
+$("sendOTP").onclick=async()=>{
+let number=$("phone").value.trim();
+if(!/^\+[1-9]\d{7,14}$/.test(number)){
+message("Enter phone number with country code.",true);return;
+}
+$("sendOTP").disabled=true;
+try{
+if(!verifier) await captcha();
+confirmation=await signInWithPhoneNumber(auth,number,verifier);
+$("otpSection").classList.remove("hidden");
+message("OTP request successful.");
+}catch(e){
+message(e.message,true);
+if(verifier){verifier.clear();verifier=null;}
+}finally{$("sendOTP").disabled=false;}
+};
+
+$("verifyOTP").onclick=async()=>{
+try{
+if(!confirmation) throw new Error("Request OTP first.");
+await confirmation.confirm($("otp").value.trim());
+message("Login successful.");
+}catch(e){message(e.message,true);}
+};
+
+async function loadUser(user){
+$("loginSection").classList.add("hidden");
+$("profileSection").classList.add("hidden");
+$("dashboard").classList.add("hidden");
+message("Loading profile...");
+try{
+let snap=await getDoc(doc(db,"users",user.uid));
+if(snap.exists()){
+currentProfile=snap.data();
+$("dashName").textContent=currentProfile.name;
+$("dashUsername").textContent="@"+currentProfile.username;
+$("profileName").textContent=currentProfile.name;
+$("profileUsername").textContent="@"+currentProfile.username;
+$("dashboard").classList.remove("hidden");
+openPage("dashboardHome");
+message("");
+}else{
+$("profileSection").classList.remove("hidden");
+message("Create your profile.");
+}
+}catch(e){message("Profile error: "+e.message,true);}
 }
 
-$("sendOTP").addEventListener("click",async()=>{
- const number=$("phone").value.trim();
- if(!/^\+[1-9]\d{7,14}$/.test(number)){
-  msg("Enter phone number with country code.",true);return;
- }
- $("sendOTP").disabled=true;
- try{
-  if(!verifier) await setupCaptcha();
-  confirmation=await signInWithPhoneNumber(auth,number,verifier);
-  $("otpSection").classList.remove("hidden");
-  msg("OTP request successful. Enter your code.");
- }catch(e){
-  msg(e.message,true);
-  if(verifier){verifier.clear();verifier=null;}
- }finally{$("sendOTP").disabled=false;}
-});
-
-$("verifyOTP").addEventListener("click",async()=>{
- if(!confirmation){msg("Please request OTP first.",true);return;}
- try{
-  await confirmation.confirm($("otp").value.trim());
-  msg("Login successful!");
- }catch(e){msg(e.message,true);}
-});
-
-async function loadProfile(user){
- try{
-  const ref=doc(db,"users",user.uid);
-  const snap=await getDoc(ref);
-  if(snap.exists()){
-   const data=snap.data();
-   $("displayName").textContent=data.name;
-   $("displayUsername").textContent="@"+data.username;
-   show("welcomeSection");
-  }else{
-   show("profileSection");
-   msg("Create your RAAZ profile.");
-  }
- }catch(e){
-  show("profileSection");
-  msg("Profile loading error: "+e.message,true);
- }
+$("saveProfile").onclick=async()=>{
+let user=auth.currentUser;
+let name=$("fullName").value.trim();
+let username=$("username").value.trim().toLowerCase();
+if(!user){message("Login first.",true);return;}
+if(name.length<2){message("Enter your name.",true);return;}
+if(!/^[a-z0-9_]{4,20}$/.test(username)){
+message("Username must be 4-20 letters, numbers or underscore.",true);return;
 }
-
-$("saveProfile").addEventListener("click",async()=>{
- const user=auth.currentUser;
- if(!user){msg("Please login first.",true);return;}
-
- const name=$("fullName").value.trim();
- const username=$("username").value.trim().toLowerCase();
-
- if(name.length<2){msg("Enter your name.",true);return;}
- if(!/^[a-z0-9_]{4,20}$/.test(username)){
-  msg("Username must be 4-20 letters, numbers or underscore.",true);
-  return;
- }
-
- $("saveProfile").disabled=true;
- msg("Creating your profile...");
-
- try{
-  await runTransaction(db,async(transaction)=>{
-   const userRef=doc(db,"users",user.uid);
-   const usernameRef=doc(db,"usernames",username);
-
-   const existingUser=await transaction.get(userRef);
-   const existingUsername=await transaction.get(usernameRef);
-
-   if(existingUser.exists()){
-    throw new Error("Profile already exists. Reload the page.");
-   }
-   if(existingUsername.exists()){
-    throw new Error("This username is already taken. Try another.");
-   }
-
-   transaction.set(usernameRef,{uid:user.uid});
-   transaction.set(userRef,{
-    name:name,
-    username:username,
-    createdAt:new Date().toISOString()
-   });
-  });
-
-  $("displayName").textContent=name;
-  $("displayUsername").textContent="@"+username;
-  show("welcomeSection");
-  msg("Your RAAZ profile has been created!");
- }catch(e){
-  msg("Profile error: "+e.message,true);
- }finally{
-  $("saveProfile").disabled=false;
- }
+$("saveProfile").disabled=true;
+try{
+await runTransaction(db,async(tx)=>{
+let ur=doc(db,"users",user.uid);
+let nr=doc(db,"usernames",username);
+let us=await tx.get(ur),ns=await tx.get(nr);
+if(us.exists()) throw new Error("Profile already exists.");
+if(ns.exists()) throw new Error("Username already taken.");
+tx.set(nr,{uid:user.uid});
+tx.set(ur,{name,username,createdAt:new Date().toISOString()});
 });
+await loadUser(user);
+}catch(e){message(e.message,true);}
+finally{$("saveProfile").disabled=false;}
+};
 
-$("logoutButton").addEventListener("click",async()=>{
- try{await signOut(auth);msg("Logged out.");}
- catch(e){msg(e.message,true);}
-});
+$("searchButton").onclick=async()=>{
+let username=$("searchUsername").value.trim().toLowerCase();
+if(!/^[a-z0-9_]{4,20}$/.test(username)){
+$("searchResult").textContent="Enter a valid username.";return;
+}
+try{
+let snap=await getDoc(doc(db,"usernames",username));
+if(!snap.exists()){
+$("searchResult").textContent="User not found.";
+return;
+}
+let uid=snap.data().uid;
+if(uid===auth.currentUser.uid){
+$("searchResult").textContent="This is your own username.";
+return;
+}
+let profile=await getDoc(doc(db,"users",uid));
+if(profile.exists()){
+$("searchResult").textContent=profile.data().name+" (@"+profile.data().username+")";
+}else{$("searchResult").textContent="Profile unavailable.";}
+}catch(e){$("searchResult").textContent="Search error: "+e.message;}
+};
+
+$("logoutButton").onclick=async()=>{
+try{await signOut(auth);currentProfile=null;message("Logged out.");}
+catch(e){message(e.message,true);}
+};
 
 onAuthStateChanged(auth,user=>{
- if(user&&!user.isAnonymous) loadProfile(user);
- else show("loginSection");
+if(user&&!user.isAnonymous) loadUser(user);
+else{
+$("loginSection").classList.remove("hidden");
+$("profileSection").classList.add("hidden");
+$("dashboard").classList.add("hidden");
+}
 });
 </script>
 </body>
