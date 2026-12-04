@@ -3,31 +3,56 @@
 <html lang="en">
 <head>
 <meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="theme-color" content="#101827">
 <title>RAAZ - Private Messaging</title>
-<link rel="manifest" href="manifest.json">
-<link rel="icon" href="icon-192.png">
+
 <style>
 *{box-sizing:border-box}
-body{margin:0;background:#101827;color:white;font-family:Arial,sans-serif}
+body{
+ margin:0;background:#101827;color:white;
+ font-family:Arial,sans-serif;
+}
 .container{max-width:480px;margin:auto;padding:22px}
-.logo{text-align:center;font-size:40px;font-weight:bold;color:#48dfb2;margin-top:35px}
-.subtitle{text-align:center;color:#aab7c8;margin:8px 0 30px}
-.card{background:#1d293b;padding:22px;border-radius:18px;margin-top:18px}
+.logo{
+ text-align:center;font-size:42px;font-weight:bold;
+ color:#48dfb2;margin-top:35px;
+}
+.subtitle{text-align:center;color:#aab7c8;margin:10px 0 30px}
+.card{
+ background:#1d293b;padding:22px;
+ border-radius:18px;margin-top:18px;
+}
 h2{text-align:center}
-input{width:100%;padding:15px;margin:9px 0;border:1px solid #40516a;border-radius:10px;background:#101827;color:white;font-size:16px}
-button{width:100%;padding:15px;margin-top:12px;border:0;border-radius:10px;background:#35c99b;color:#10251f;font-size:16px;font-weight:bold}
+input{
+ width:100%;padding:15px;margin:9px 0;
+ border:1px solid #40516a;border-radius:10px;
+ background:#101827;color:white;font-size:16px;
+}
+button{
+ width:100%;padding:15px;margin-top:12px;
+ border:0;border-radius:10px;
+ background:#35c99b;color:#10251f;
+ font-size:16px;font-weight:bold;
+}
 .secondary{background:#34445b;color:white}
-.hidden{display:none}
-.menu{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin-top:20px}
-.menu button{min-height:80px;background:#26364c;color:white}
+.hidden{display:none!important}
+.menu{
+ display:grid;grid-template-columns:1fr 1fr;
+ gap:12px;margin-top:20px;
+}
+.menu button{min-height:75px;background:#26364c;color:white}
 .small{text-align:center;color:#aab7c8;font-size:13px}
-#message,#searchResult{color:#48dfb2;text-align:center;margin-top:15px;overflow-wrap:anywhere}
+#message,#searchResult{
+ color:#48dfb2;text-align:center;
+ margin-top:15px;overflow-wrap:anywhere;
+}
 </style>
 </head>
+
 <body>
 <div class="container">
+
 <div class="logo">RAAZ راز</div>
 <div class="subtitle">Your Private World</div>
 
@@ -115,22 +140,22 @@ const firebaseConfig = {
  measurementId: "G-N9P82ZRN5P"
 };
 
-firebase.initializeApp(firebaseConfig);
-const auth = firebase.auth();
-const db = firebase.firestore();
-
-let confirmationResult = null;
-let currentUser = null;
-let currentProfile = null;
-let recaptcha = null;
+let auth=null;
+let db=null;
+let confirmationResult=null;
+let currentUser=null;
+let currentProfile=null;
+let recaptcha=null;
 
 function msg(text){
- document.getElementById("message").textContent = text;
+ document.getElementById("message").textContent=text;
 }
 
 function hideAll(){
- ["login","otpBox","profileBox","dashboard","myProfile",
- "findPeople","chats","calls","settings"].forEach(id=>{
+ [
+ "login","otpBox","profileBox","dashboard",
+ "myProfile","findPeople","chats","calls","settings"
+ ].forEach(id=>{
  document.getElementById(id).classList.add("hidden");
  });
 }
@@ -145,48 +170,69 @@ function home(){
  showPage("dashboard");
 }
 
-async function sendOTP(){
- const phone = document.getElementById("phone").value.trim();
+function openDashboard(){
+ hideAll();
+ document.getElementById("dashboard").classList.remove("hidden");
+ document.getElementById("welcome").textContent=
+ "Welcome, "+currentProfile.name+" | @"+currentProfile.username;
+ msg("");
+}
 
- if(!phone.startsWith("+") || phone.length < 10){
+async function sendOTP(){
+ const phone=document.getElementById("phone").value.trim();
+
+ if(!phone.startsWith("+") || phone.length<10){
  msg("Enter a valid phone number with country code.");
  return;
  }
 
+ if(!auth){
+ msg("Firebase is not connected. Check your internet connection.");
+ return;
+ }
+
+ const btn=document.getElementById("sendBtn");
+
  try{
- document.getElementById("sendBtn").disabled = true;
+ btn.disabled=true;
+ msg("Sending OTP...");
 
  if(!recaptcha){
- recaptcha = new firebase.auth.RecaptchaVerifier(
+ recaptcha=new firebase.auth.RecaptchaVerifier(
  "recaptcha-container",{size:"normal"}
  );
  await recaptcha.render();
  }
 
- confirmationResult = await auth.signInWithPhoneNumber(phone,recaptcha);
+ confirmationResult=await auth.signInWithPhoneNumber(phone,recaptcha);
  showPage("otpBox");
  msg("OTP sent successfully.");
  }catch(error){
- msg(error.message);
+ msg("OTP Error: "+error.message);
  if(recaptcha){
  recaptcha.clear();
- recaptcha = null;
+ recaptcha=null;
  }
  }finally{
- document.getElementById("sendBtn").disabled = false;
+ btn.disabled=false;
  }
 }
 
 async function verifyOTP(){
- const code = document.getElementById("otp").value.trim();
- if(!code){msg("Enter OTP.");return;}
+ const code=document.getElementById("otp").value.trim();
+
+ if(!code){
+ msg("Enter OTP.");
+ return;
+ }
 
  try{
- const result = await confirmationResult.confirm(code);
- currentUser = result.user;
+ msg("Verifying OTP...");
+ const result=await confirmationResult.confirm(code);
+ currentUser=result.user;
  await loadProfile();
  }catch(error){
- msg("OTP verification failed: " + error.message);
+ msg("Verification failed: "+error.message);
  }
 }
 
@@ -194,30 +240,40 @@ async function loadProfile(){
  if(!currentUser)return;
 
  try{
- const doc = await db.collection("users").doc(currentUser.uid).get();
+ const doc=await db.collection("users")
+ .doc(currentUser.uid).get();
 
  if(doc.exists){
- currentProfile = doc.data();
+ currentProfile=doc.data();
  openDashboard();
  }else{
  showPage("profileBox");
  }
  }catch(error){
- msg("Profile loading error: " + error.message);
+ showPage("profileBox");
+ msg("Profile loading error: "+error.message);
  }
 }
 
 async function createProfile(){
- const name = document.getElementById("fullName").value.trim();
- const username = document.getElementById("username").value.trim().toLowerCase();
+ const name=document.getElementById("fullName").value.trim();
+ const username=document.getElementById("username")
+ .value.trim().toLowerCase();
 
  if(!name || !/^[a-z0-9_]{3,20}$/.test(username)){
  msg("Enter name and username (3-20 letters, numbers or underscores).");
  return;
  }
 
+ if(!currentUser){
+ msg("Please login first.");
+ return;
+ }
+
  try{
- const existing = await db.collection("users")
+ msg("Creating profile...");
+
+ const existing=await db.collection("users")
  .where("username","==",username).limit(1).get();
 
  if(!existing.empty){
@@ -225,88 +281,100 @@ async function createProfile(){
  return;
  }
 
- const profile = {
+ const profile={
  name:name,
  username:username,
- phone:currentUser.phoneNumber || "",
+ phone:currentUser.phoneNumber||"",
  uid:currentUser.uid,
  createdAt:firebase.firestore.FieldValue.serverTimestamp()
  };
 
  await db.collection("users").doc(currentUser.uid).set(profile);
- currentProfile = profile;
- openDashboard();
- }catch(error){
- msg("Profile creation error: " + error.message);
- }
-}
 
-function openDashboard(){
- hideAll();
- document.getElementById("dashboard").classList.remove("hidden");
- document.getElementById("welcome").textContent =
- "Welcome, " + currentProfile.name + " | @" + currentProfile.username;
- msg("");
+ currentProfile=profile;
+ openDashboard();
+
+ }catch(error){
+ msg("Profile creation error: "+error.message);
+ }
 }
 
 function showMyProfile(){
  if(!currentProfile)return;
- document.getElementById("profileDetails").textContent =
- "Name: " + currentProfile.name +
- " | Username: @" + currentProfile.username +
- " | Phone: " + currentProfile.phone;
+
+ document.getElementById("profileDetails").textContent=
+ "Name: "+currentProfile.name+
+ " | Username: @"+currentProfile.username+
+ " | Phone: "+currentProfile.phone;
+
  showPage("myProfile");
 }
 
 async function findUser(){
- const username = document.getElementById("searchUsername").value.trim().toLowerCase();
- if(!username){msg("Enter a username.");return;}
+ const username=document.getElementById("searchUsername")
+ .value.trim().toLowerCase();
+
+ if(!username){
+ msg("Enter a username.");
+ return;
+ }
 
  try{
- const result = await db.collection("users")
+ const result=await db.collection("users")
  .where("username","==",username).limit(1).get();
 
- const output = document.getElementById("searchResult");
+ const output=document.getElementById("searchResult");
 
  if(result.empty){
- output.textContent = "No user found.";
+ output.textContent="No user found.";
  }else{
- const user = result.docs[0].data();
- output.textContent = "Name: " + user.name + " | Username: @" + user.username;
+ const user=result.docs[0].data();
+ output.textContent=
+ "Name: "+user.name+" | Username: @"+user.username;
  }
  }catch(error){
- msg("Search error: " + error.message);
+ msg("Search error: "+error.message);
  }
 }
 
 async function logout(){
  try{
  await auth.signOut();
- currentUser = null;
- currentProfile = null;
- hideAll();
+ currentUser=null;
+ currentProfile=null;
  showPage("login");
  msg("Logged out.");
  }catch(error){
- msg("Logout error: " + error.message);
+ msg("Logout error: "+error.message);
  }
 }
 
-auth.onAuthStateChanged(async user=>{
+/* Firebase initialization */
+try{
+ if(typeof firebase==="undefined"){
+ throw new Error("Firebase scripts could not load.");
+ }
+
+ firebase.initializeApp(firebaseConfig);
+ auth=firebase.auth();
+ db=firebase.firestore();
+
+ auth.onAuthStateChanged(async user=>{
  if(user){
- currentUser = user;
+ currentUser=user;
  await loadProfile();
  }else{
- hideAll();
- document.getElementById("login").classList.remove("hidden");
+ currentUser=null;
+ currentProfile=null;
+ showPage("login");
  }
-});
-
-if("serviceWorker" in navigator){
- window.addEventListener("load",()=>{
- navigator.serviceWorker.register("./service-worker.js").catch(console.error);
  });
+
+}catch(error){
+ showPage("login");
+ msg("Connection error: "+error.message);
 }
 </script>
+
 </body>
 </html>
