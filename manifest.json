@@ -1,8 +1,9 @@
+
 {
   "id": "./",
   "name": "RAAZ Private Chat",
   "short_name": "RAAZ",
-  "start_url": "./app.html",
+  "start_url": "./index.html",
   "scope": "./",
   "display": "standalone",
   "orientation": "portrait",
