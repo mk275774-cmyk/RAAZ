@@ -1,4 +1,5 @@
-const CACHE_NAME = "raaz-v2";
+
+const CACHE_NAME = "raaz-v3";
 
 const FILES = [
   "./",
@@ -20,7 +21,7 @@ self.addEventListener("activate", event => {
     caches.keys().then(keys =>
       Promise.all(
         keys.filter(key => key !== CACHE_NAME)
-        .map(key => caches.delete(key))
+          .map(key => caches.delete(key))
       )
     )
   );
