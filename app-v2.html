@@ -2,285 +2,232 @@
 <!DOCTYPE html>
 <html lang="en">
 <head>
-  <meta charset="UTF-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>RAAZ - Private Messaging</title>
-  <style>
-    * { box-sizing: border-box; }
-    body {
-      margin: 0;
-      min-height: 100vh;
-      display: flex;
-      align-items: center;
-      justify-content: center;
-      background: linear-gradient(145deg, #10152f, #29204c);
-      color: white;
-      font-family: Arial, sans-serif;
-      padding: 20px;
-    }
-    .container {
-      width: 100%;
-      max-width: 390px;
-      background: #1d2443;
-      border: 1px solid #414b70;
-      border-radius: 22px;
-      padding: 28px 22px;
-      text-align: center;
-      box-shadow: 0 12px 35px #0006;
-    }
-    h1 {
-      color: #55e5d0;
-      font-size: 38px;
-      margin: 5px 0;
-      letter-spacing: 3px;
-    }
-    .subtitle { color: #bdc7df; margin-bottom: 28px; }
-    input {
-      width: 100%;
-      padding: 15px;
-      margin: 9px 0;
-      border-radius: 10px;
-      border: 1px solid #566487;
-      background: #111a35;
-      color: white;
-      font-size: 16px;
-      outline: none;
-    }
-    button {
-      width: 100%;
-      padding: 15px;
-      margin-top: 12px;
-      border: 0;
-      border-radius: 10px;
-      background: #55e5d0;
-      color: #14213a;
-      font-size: 16px;
-      font-weight: bold;
-      cursor: pointer;
-    }
-    button:disabled { opacity: .5; cursor: not-allowed; }
-    #recaptcha-container {
-      display: flex;
-      justify-content: center;
-      margin: 16px 0;
-      min-height: 10px;
-    }
-    #message {
-      margin-top: 15px;
-      color: #55e5d0;
-      font-size: 14px;
-      line-height: 1.5;
-      overflow-wrap: anywhere;
-    }
-    .hidden { display: none; }
-    .small { color: #aebbd8; font-size: 12px; margin-top: 18px; }
-  </style>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>RAAZ - Private Messaging</title>
+<style>
+*{box-sizing:border-box}
+body{
+ margin:0;min-height:100vh;display:flex;align-items:center;
+ justify-content:center;padding:18px;
+ background:linear-gradient(145deg,#10152f,#29204c);
+ color:white;font-family:Arial,sans-serif
+}
+.card{
+ width:100%;max-width:400px;background:#1d2443;
+ border:1px solid #414b70;border-radius:22px;
+ padding:25px 20px;text-align:center;
+ box-shadow:0 12px 35px #0006
+}
+h1{color:#55e5d0;font-size:38px;letter-spacing:3px}
+input{
+ width:100%;padding:15px;margin:9px 0;
+ border-radius:10px;border:1px solid #566487;
+ background:#111a35;color:white;font-size:16px
+}
+button{
+ width:100%;padding:15px;margin-top:12px;
+ border:0;border-radius:10px;background:#55e5d0;
+ color:#14213a;font-size:16px;font-weight:bold
+}
+button:disabled{opacity:.5}
+#message{margin-top:15px;font-size:14px;overflow-wrap:anywhere}
+.hidden{display:none}
+.small{color:#aebbd8;font-size:12px;margin-top:18px}
+.username{color:#55e5d0;font-size:20px}
+</style>
 </head>
 <body>
-  <div class="container">
-    <h1>RAAZ</h1>
-    <div class="subtitle">Your Private World</div>
+<div class="card">
+<h1>RAAZ</h1>
+<p style="color:#bdc7df">Your Private World</p>
 
-    <section id="loginSection">
-      <h2>Phone Login</h2>
-      <input
-        id="phoneNumber"
-        type="tel"
-        placeholder="+12345645678"
-        autocomplete="tel"
-      >
+<section id="loginSection">
+<h2>Phone Login</h2>
+<input id="phone" type="tel" placeholder="+12345645678">
+<div id="recaptcha-container"></div>
+<button id="sendOTP">Send OTP</button>
+<div id="otpSection" class="hidden">
+<input id="otp" inputmode="numeric" maxlength="6" placeholder="Enter OTP">
+<button id="verifyOTP">Verify & Login</button>
+</div>
+</section>
 
-      <div id="recaptcha-container"></div>
+<section id="profileSection" class="hidden">
+<h2>Create Your Profile</h2>
+<input id="fullName" maxlength="40" placeholder="Your Name">
+<input id="username" maxlength="20" placeholder="Username e.g. malik123">
+<p class="small">Username میں صرف English letters، numbers اور underscore استعمال کریں۔</p>
+<button id="saveProfile">Create Profile</button>
+</section>
 
-      <button id="sendOTP" type="button">Send OTP</button>
+<section id="welcomeSection" class="hidden">
+<h2>Welcome to RAAZ!</h2>
+<p id="displayName"></p>
+<p class="username" id="displayUsername"></p>
+<p class="small">Your profile is ready.</p>
+<button id="logoutButton">Logout</button>
+</section>
 
-      <div id="otpSection" class="hidden">
-        <input
-          id="otpCode"
-          type="text"
-          inputmode="numeric"
-          maxlength="6"
-          placeholder="Enter 6-digit OTP"
-          autocomplete="one-time-code"
-        >
-        <button id="verifyOTP" type="button">Verify & Login</button>
-      </div>
-    </section>
+<div id="message" role="status"></div>
+<div class="small">RAAZ • Private Messaging</div>
+</div>
 
-    <section id="welcomeSection" class="hidden">
-      <h2>Welcome to RAAZ!</h2>
-      <p>You are logged in successfully.</p>
-      <button id="logoutButton" type="button">Logout</button>
-    </section>
+<script type="module">
+import {initializeApp} from
+"https://www.gstatic.com/firebasejs/13.4.0/firebase-app.js";
 
-    <div id="message" role="status"></div>
-    <div class="small">RAAZ • Private Messaging</div>
-  </div>
+import {
+ getAuth,RecaptchaVerifier,signInWithPhoneNumber,
+ onAuthStateChanged,signOut
+} from
+"https://www.gstatic.com/firebasejs/13.4.0/firebase-auth.js";
 
-  <script type="module">
-    import { initializeApp } from
-      "https://www.gstatic.com/firebasejs/13.4.0/firebase-app.js";
+import {
+ getFirestore,doc,getDoc,runTransaction
+} from
+"https://www.gstatic.com/firebasejs/13.4.0/firebase-firestore.js";
 
-    import {
-      getAuth,
-      RecaptchaVerifier,
-      signInWithPhoneNumber,
-      onAuthStateChanged,
-      signOut
-    } from
-      "https://www.gstatic.com/firebasejs/13.4.0/firebase-auth.js";
+const firebaseConfig={
+ apiKey:"AIzaSyDq-bCp8Rtd7ixGQ9lTqwawQ4e9z64vn4c",
+ authDomain:"raaz-7c265.firebaseapp.com",
+ projectId:"raaz-7c265",
+ storageBucket:"raaz-7c265.firebasestorage.app",
+ messagingSenderId:"5997621857",
+ appId:"1:5997621857:web:f659224e125880d63cb020",
+ measurementId:"G-N9P82ZRN5P"
+};
 
-    const firebaseConfig = {
-      apiKey: "AIzaSyDq-bCp8Rtd7ixGQ9lTqwawQ4e9z64vn4c",
-      authDomain: "raaz-7c265.firebaseapp.com",
-      projectId: "raaz-7c265",
-      storageBucket: "raaz-7c265.firebasestorage.app",
-      messagingSenderId: "5997621857",
-      appId: "1:5997621857:web:f659224e125880d63cb020",
-      measurementId: "G-N9P82ZRN5P"
-    };
+const app=initializeApp(firebaseConfig);
+const auth=getAuth(app);
+const db=getFirestore(app);
 
-    const app = initializeApp(firebaseConfig);
-    const auth = getAuth(app);
+const $=id=>document.getElementById(id);
+let verifier=null;
+let confirmation=null;
 
-    const phoneInput = document.getElementById("phoneNumber");
-    const otpInput = document.getElementById("otpCode");
-    const sendButton = document.getElementById("sendOTP");
-    const verifyButton = document.getElementById("verifyOTP");
-    const logoutButton = document.getElementById("logoutButton");
-    const otpSection = document.getElementById("otpSection");
-    const loginSection = document.getElementById("loginSection");
-    const welcomeSection = document.getElementById("welcomeSection");
-    const message = document.getElementById("message");
+function msg(text,error=false){
+ $("message").textContent=text;
+ $("message").style.color=error?"#ff9292":"#55e5d0";
+}
 
-    let confirmationResult = null;
-    let recaptchaVerifier = null;
+function show(section){
+ ["loginSection","profileSection","welcomeSection"].forEach(id=>{
+  $(id).classList.toggle("hidden",id!==section);
+ });
+}
 
-    function showMessage(text, isError = false) {
-      message.textContent = text;
-      message.style.color = isError ? "#ff9292" : "#55e5d0";
-    }
+async function setupCaptcha(){
+ if(verifier) verifier.clear();
+ verifier=new RecaptchaVerifier(auth,"recaptcha-container",{
+  size:"normal"
+ });
+ await verifier.render();
+}
 
-    function setBusy(button, busy, normalText) {
-      button.disabled = busy;
-      button.textContent = busy ? "Please wait..." : normalText;
-    }
+$("sendOTP").addEventListener("click",async()=>{
+ const number=$("phone").value.trim();
+ if(!/^\+[1-9]\d{7,14}$/.test(number)){
+  msg("Enter phone number with country code.",true);return;
+ }
+ $("sendOTP").disabled=true;
+ try{
+  if(!verifier) await setupCaptcha();
+  confirmation=await signInWithPhoneNumber(auth,number,verifier);
+  $("otpSection").classList.remove("hidden");
+  msg("OTP request successful. Enter your code.");
+ }catch(e){
+  msg(e.message,true);
+  if(verifier){verifier.clear();verifier=null;}
+ }finally{$("sendOTP").disabled=false;}
+});
 
-    async function createRecaptcha() {
-      if (recaptchaVerifier) {
-        recaptchaVerifier.clear();
-      }
+$("verifyOTP").addEventListener("click",async()=>{
+ if(!confirmation){msg("Please request OTP first.",true);return;}
+ try{
+  await confirmation.confirm($("otp").value.trim());
+  msg("Login successful!");
+ }catch(e){msg(e.message,true);}
+});
 
-      recaptchaVerifier = new RecaptchaVerifier(
-        auth,
-        "recaptcha-container",
-        {
-          size: "normal",
-          callback: () => {
-            showMessage("Verification completed. You can send OTP.");
-          },
-          "expired-callback": () => {
-            showMessage("Verification expired. Please try again.", true);
-          }
-        }
-      );
+async function loadProfile(user){
+ try{
+  const ref=doc(db,"users",user.uid);
+  const snap=await getDoc(ref);
+  if(snap.exists()){
+   const data=snap.data();
+   $("displayName").textContent=data.name;
+   $("displayUsername").textContent="@"+data.username;
+   show("welcomeSection");
+  }else{
+   show("profileSection");
+   msg("Create your RAAZ profile.");
+  }
+ }catch(e){
+  show("profileSection");
+  msg("Profile loading error: "+e.message,true);
+ }
+}
 
-      await recaptchaVerifier.render();
-    }
+$("saveProfile").addEventListener("click",async()=>{
+ const user=auth.currentUser;
+ if(!user){msg("Please login first.",true);return;}
 
-    sendButton.addEventListener("click", async () => {
-      const phone = phoneInput.value.trim();
+ const name=$("fullName").value.trim();
+ const username=$("username").value.trim().toLowerCase();
 
-      if (!/^\+[1-9]\d{7,14}$/.test(phone)) {
-        showMessage("Enter phone number with country code, e.g. +12345645678", true);
-        return;
-      }
+ if(name.length<2){msg("Enter your name.",true);return;}
+ if(!/^[a-z0-9_]{4,20}$/.test(username)){
+  msg("Username must be 4-20 letters, numbers or underscore.",true);
+  return;
+ }
 
-      setBusy(sendButton, true, "Send OTP");
-      showMessage("Preparing phone verification...");
+ $("saveProfile").disabled=true;
+ msg("Creating your profile...");
 
-      try {
-        if (!recaptchaVerifier) {
-          await createRecaptcha();
-        }
+ try{
+  await runTransaction(db,async(transaction)=>{
+   const userRef=doc(db,"users",user.uid);
+   const usernameRef=doc(db,"usernames",username);
 
-        showMessage("Sending OTP...");
+   const existingUser=await transaction.get(userRef);
+   const existingUsername=await transaction.get(usernameRef);
 
-        confirmationResult = await signInWithPhoneNumber(
-          auth,
-          phone,
-          recaptchaVerifier
-        );
+   if(existingUser.exists()){
+    throw new Error("Profile already exists. Reload the page.");
+   }
+   if(existingUsername.exists()){
+    throw new Error("This username is already taken. Try another.");
+   }
 
-        otpSection.classList.remove("hidden");
-        showMessage("OTP request successful. Enter your test code.");
-      } catch (error) {
-        console.error("OTP error:", error);
-        showMessage(
-          "Error: " + (error.message || error.code || "Could not send OTP"),
-          true
-        );
+   transaction.set(usernameRef,{uid:user.uid});
+   transaction.set(userRef,{
+    name:name,
+    username:username,
+    createdAt:new Date().toISOString()
+   });
+  });
 
-        if (recaptchaVerifier) {
-          recaptchaVerifier.clear();
-          recaptchaVerifier = null;
-        }
-      } finally {
-        setBusy(sendButton, false, "Send OTP");
-      }
-    });
+  $("displayName").textContent=name;
+  $("displayUsername").textContent="@"+username;
+  show("welcomeSection");
+  msg("Your RAAZ profile has been created!");
+ }catch(e){
+  msg("Profile error: "+e.message,true);
+ }finally{
+  $("saveProfile").disabled=false;
+ }
+});
 
-    verifyButton.addEventListener("click", async () => {
-      const code = otpInput.value.trim();
+$("logoutButton").addEventListener("click",async()=>{
+ try{await signOut(auth);msg("Logged out.");}
+ catch(e){msg(e.message,true);}
+});
 
-      if (!confirmationResult) {
-        showMessage("Please request OTP first.", true);
-        return;
-      }
-
-      if (!/^\d{6}$/.test(code)) {
-        showMessage("Enter the 6-digit OTP.", true);
-        return;
-      }
-
-      setBusy(verifyButton, true, "Verify & Login");
-
-      try {
-        await confirmationResult.confirm(code);
-        showMessage("Login successful!");
-      } catch (error) {
-        console.error("OTP verification error:", error);
-        showMessage(
-          "Verification error: " + (error.message || error.code),
-          true
-        );
-      } finally {
-        setBusy(verifyButton, false, "Verify & Login");
-      }
-    });
-
-    logoutButton.addEventListener("click", async () => {
-      try {
-        await signOut(auth);
-        confirmationResult = null;
-        otpSection.classList.add("hidden");
-        otpInput.value = "";
-        showMessage("Logged out successfully.");
-      } catch (error) {
-        showMessage("Logout error: " + error.message, true);
-      }
-    });
-
-    onAuthStateChanged(auth, (user) => {
-      if (user && !user.isAnonymous) {
-        loginSection.classList.add("hidden");
-        welcomeSection.classList.remove("hidden");
-        showMessage("You are logged in successfully.");
-      } else {
-        loginSection.classList.remove("hidden");
-        welcomeSection.classList.add("hidden");
-      }
-    });
-  </script>
+onAuthStateChanged(auth,user=>{
+ if(user&&!user.isAnonymous) loadProfile(user);
+ else show("loginSection");
+});
+</script>
 </body>
 </html>
