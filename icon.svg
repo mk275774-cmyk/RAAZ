@@ -1,0 +1,7 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512">
+  <rect width="512" height="512" rx="100" fill="#101827"/>
+  <circle cx="256" cy="256" r="175" fill="#53d6c5"/>
+  <path d="M160 180 Q256 100 352 180 L352 300 Q256 380 160 300 Z" fill="#101827"/>
+  <text x="256" y="275" font-size="100" font-weight="bold" text-anchor="middle" fill="#53d6c5">R</text>
+  <text x="256" y="420" font-size="55" font-weight="bold" text-anchor="middle" fill="white">RAAZ</text>
+</svg>
