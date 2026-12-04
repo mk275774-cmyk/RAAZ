@@ -7,8 +7,8 @@
   "scope": "./",
   "display": "standalone",
   "orientation": "portrait",
-  "background_color": "#101827",
-  "theme_color": "#101827",
+  "background_color": "#10152f",
+  "theme_color": "#10152f",
   "description": "RAAZ Private Messaging App",
   "icons": [
     {
