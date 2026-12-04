@@ -484,7 +484,7 @@ async function publishLocalCandidate(candidateData){
  if(!activeCallRef||!activeCallRole)return;
  const sub=activeCallRole==="caller"?"callerCandidates":"calleeCandidates";
  try{
-  await addDoc(collection(activeCallRef,sub),candidateData);
+  await addDoc(collection(activeCallRef,sub),{...candidateData,from:currentUser.uid});
  }catch(e){console.error("ICE candidate save failed:",e);}
 }
 async function flushLocalCandidates(){
