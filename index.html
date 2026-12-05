@@ -221,6 +221,9 @@ main{max-width:760px;padding:8px 16px 112px;}
 @media(max-width:420px){#activeCallPanel .callActions{grid-template-columns:repeat(2,minmax(0,1fr))}.incomingActions{gap:42px}}
 .settingsLanguage{display:flex;align-items:center;justify-content:space-between;gap:12px}.settingsLanguage select{max-width:180px;padding:11px;border-radius:12px;color:#fff;background:#160d42;border:1px solid #8b5cf688}
 
+
+.toolsHead{display:flex;align-items:flex-start;justify-content:space-between;gap:12px}.toolsHead h2{margin-bottom:4px}.toolsGroup{margin:18px 0;padding-top:14px;border-top:1px solid #ffffff20}.toolsGroup h3{font-size:15px;margin:0 0 10px;color:#eadbff}.toolsGrid{display:grid;grid-template-columns:repeat(auto-fit,minmax(125px,1fr));gap:8px}.toolsGrid button{min-height:44px;padding:9px 8px;font-size:12px;white-space:normal;background:linear-gradient(120deg,#39216f,#542a83);border:1px solid #ffffff20;box-shadow:none}.chatQuickTools{display:flex;gap:8px;overflow-x:auto;padding:8px 14px 12px;background:#1a1242}.chatQuickTools button{flex:0 0 40px;width:40px;height:38px;padding:0;border-radius:12px;background:#39256f;border:1px solid #ffffff22;box-shadow:none;font-size:17px}
+
 </style>
 </head>
 <body>
@@ -246,6 +249,7 @@ main{max-width:760px;padding:8px 16px 112px;}
     <h2>Welcome Back!</h2>
     <div id="dashName"></div>
     <p id="dashUsername" class="small">Stay connected with friends</p>
+    <button class="secondary" id="openAllFeatures">☰ تمام فیچرز</button>
     <button class="secondary" id="logoutButton">Reset Demo Account</button>
   </section>
 
@@ -263,6 +267,27 @@ main{max-width:760px;padding:8px 16px 112px;}
 
   <section id="featurePanel" class="card">
     <div class="card" id="featureContent"><h2>RAAZ</h2><p class="small">Connect with your people.</p></div>
+  </section>
+  <section id="raazToolsPanel" class="card hidden">
+    <div class="toolsHead"><div><h2>✨ RAAZ کے تمام فیچرز</h2><p class="small">یہ بٹن اور مینو ابھی انٹرفیس میں شامل ہیں؛ ان کی Firebase سروس بعد میں جوڑی جائے گی۔</p></div><button id="closeAllFeatures" class="ghost">✕</button></div>
+    <div class="toolsGroup"><h3>💬 چیٹ اور میسجز</h3><div class="toolsGrid">
+      <button data-raaz-feature="نیا پیغام">✉️ نیا پیغام</button><button data-raaz-feature="پیغام کا جواب">↩️ Reply</button><button data-raaz-feature="پیغام فارورڈ">➡️ Forward</button><button data-raaz-feature="پیغام ایڈٹ">✏️ Edit</button><button data-raaz-feature="پیغام ڈیلیٹ">🗑️ Delete</button><button data-raaz-feature="ایموجی ری ایکشن">❤️ Reactions</button><button data-raaz-feature="پیغام پن">📌 Pin</button><button data-raaz-feature="اسٹار میسج">⭐ Star</button><button data-raaz-feature="اَن ریڈ">🔵 Mark Unread</button><button data-raaz-feature="چیٹ آرکائیو">🗃️ Archive</button><button data-raaz-feature="چیٹ میوٹ">🔕 Mute</button><button data-raaz-feature="چیٹ سرچ">🔎 Search Chat</button>
+    </div></div>
+    <div class="toolsGroup"><h3>📎 میڈیا اور فائلز</h3><div class="toolsGrid">
+      <button data-raaz-feature="تصویر بھیجنا">🖼️ Photo</button><button data-raaz-feature="ویڈیو بھیجنا">🎬 Video</button><button data-raaz-feature="دستاویز بھیجنا">📄 Document</button><button data-raaz-feature="وائس میسج">🎙️ Voice Message</button><button data-raaz-feature="کیمرہ">📷 Camera</button><button data-raaz-feature="گیلری">🌄 Gallery</button><button data-raaz-feature="لوکیشن شیئر">📍 Location</button><button data-raaz-feature="کانٹیکٹ شیئر">👤 Share Contact</button>
+    </div></div>
+    <div class="toolsGroup"><h3>🟣 اسٹیٹس</h3><div class="toolsGrid">
+      <button data-raaz-feature="اسٹیٹس لگانا">➕ Add Status</button><button data-raaz-feature="اسٹیٹس دیکھنا">⭕ View Status</button><button data-raaz-feature="اسٹیٹس ویورز">👁️ Status Viewers</button><button data-raaz-feature="اسٹیٹس پرائیویسی">🔒 Status Privacy</button><button data-raaz-feature="اسٹیٹس ڈیلیٹ">🗑️ Delete Status</button>
+    </div></div>
+    <div class="toolsGroup"><h3>👥 گروپس اور رابطے</h3><div class="toolsGrid">
+      <button data-raaz-feature="گروپ بنانا">👥 Create Group</button><button data-raaz-feature="گروپ ممبرز">➕ Add Members</button><button data-raaz-feature="ممبر ہٹانا">➖ Remove Member</button><button data-raaz-feature="گروپ ایڈمن">🛡️ Group Admin</button><button data-raaz-feature="QR کوڈ">▦ QR Code</button><button data-raaz-feature="کانٹیکٹس سنک">🔄 Sync Contacts</button>
+    </div></div>
+    <div class="toolsGroup"><h3>📞 کالز</h3><div class="toolsGrid">
+      <button data-raaz-feature="آڈیو کال">☎️ Audio Call</button><button data-raaz-feature="ویڈیو کال">📹 Video Call</button><button data-raaz-feature="کال ہسٹری">🕘 Call History</button><button data-raaz-feature="مسڈ کالز">📵 Missed Calls</button>
+    </div></div>
+    <div class="toolsGroup"><h3>🔐 پرائیویسی، بیک اپ اور دیگر</h3><div class="toolsGrid">
+      <button data-raaz-feature="لاسٹ سین">🕒 Last Seen</button><button data-raaz-feature="آن لائن اسٹیٹس">🟢 Online Status</button><button data-raaz-feature="ریڈ رسید">✓✓ Read Receipts</button><button data-raaz-feature="بلاک یوزر">🚫 Block User</button><button data-raaz-feature="رپورٹ یوزر">⚑ Report User</button><button data-raaz-feature="نوٹیفکیشن">🔔 Notifications</button><button data-raaz-feature="ملٹی ڈیوائس">📱 Linked Devices</button><button data-raaz-feature="چیٹ بیک اپ">☁️ Backup</button><button data-raaz-feature="چیٹ ریسٹور">♻️ Restore</button><button data-raaz-feature="زبان">🌐 Language</button><button data-raaz-feature="تھیم">🎨 Theme</button><button data-raaz-feature="اکاؤنٹ سیٹنگز">⚙️ Account Settings</button>
+    </div></div>
   </section>
 
   <nav id="bottomNav" aria-label="Main navigation">
@@ -293,6 +318,9 @@ main{max-width:760px;padding:8px 16px 112px;}
     <button id="emojiButton" class="secondary" type="button" aria-label="Insert emoji">☺</button>
     <input id="chatInput" maxlength="3000" placeholder="Type a message…" aria-label="Type a message">
     <button id="sendButton" aria-label="Send message">➤</button>
+  </div>
+  <div class="chatQuickTools" aria-label="Chat tools">
+    <button data-raaz-feature="تصویر بھیجنا" title="Photo">🖼️</button><button data-raaz-feature="ویڈیو بھیجنا" title="Video">🎬</button><button data-raaz-feature="دستاویز بھیجنا" title="Document">📎</button><button data-raaz-feature="وائس میسج" title="Voice message">🎙️</button><button data-raaz-feature="لوکیشن شیئر" title="Location">📍</button><button data-raaz-feature="پیغام ڈیلیٹ" title="Delete message">🗑️</button><button data-raaz-feature="اسٹیٹس لگانا" title="Status">⭕</button>
   </div>
 </section>
 </main>
@@ -858,7 +886,7 @@ $("speakerButton").onclick=()=>{
  $("speakerButton").textContent=speakerEnabled?"🔊 Speaker":"🔇 Speaker Off";
 };
 $("emojiButton").onclick=()=>{
- const field=$("chatInput"),emojis=["😀","😂","❤️","👍","🙏","😍","🔥","😊"];
+ const field=$("chatInput"),emojis=["😀","😃","😄","😁","😆","😅","😂","🤣","😊","😍","🥰","😘","😉","😭","😢","😡","😎","🤔","🙄","😴","🤗","🤝","🙏","👏","👍","👎","❤️","🧡","💛","💚","💙","💜","🖤","🤍","💔","💕","💯","🔥","✨","🎉","🌹","🌸","☀️","🌙","⭐","⚽","🎵","🍕","☕"];
  const picker=document.getElementById("raazEmojiPicker");
  if(picker){picker.remove();return;}
  const panel=document.createElement("div");panel.id="raazEmojiPicker";panel.style.cssText="display:flex;gap:8px;flex-wrap:wrap;padding:10px;background:#241653;border-top:1px solid #ffffff22;justify-content:center";
@@ -981,6 +1009,12 @@ try{applyRaazTheme(localStorage.getItem("raazTheme")||"purple");}catch(_){ }
 
 document.querySelectorAll("#bottomNav button").forEach(b=>b.addEventListener("click",()=>setDashboardTab(b.dataset.tab)));
 try{applyLanguage(localStorage.getItem("raazLanguage")||"ur");}catch(_){}
+
+// RAAZ feature directory: UI buttons are prepared now; Firebase handlers will be connected later.
+const allToolsPanel=document.getElementById("raazToolsPanel");
+if(document.getElementById("openAllFeatures")){document.getElementById("openAllFeatures").onclick=()=>{allToolsPanel.classList.remove("hidden");allToolsPanel.scrollIntoView({behavior:"smooth",block:"start"});};}
+if(document.getElementById("closeAllFeatures")){document.getElementById("closeAllFeatures").onclick=()=>allToolsPanel.classList.add("hidden");}
+document.addEventListener("click",e=>{const btn=e.target.closest("[data-raaz-feature]");if(!btn)return;const feature=btn.dataset.raazFeature;showMessage("“"+feature+"” کا بٹن شامل ہے۔ اس کا Firebase کنکشن اگلے مرحلے میں مکمل ہوگا۔");});
 
 // Service worker
 if("serviceWorker" in navigator){
