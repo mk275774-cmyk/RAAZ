@@ -4,6 +4,7 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <meta name="theme-color" content="#10152f">
+<meta name="color-scheme" content="dark">
 <meta name="description" content="RAAZ Private Messaging App">
 <link rel="manifest" href="./manifest.json">
 <link rel="icon" href="./icon-192.png">
@@ -194,6 +195,32 @@ main{max-width:760px;padding:8px 16px 112px;}
 .callHistoryActions{display:flex;align-items:center;gap:7px}.callHistoryActions button{width:40px;height:40px;padding:0;margin:0;border-radius:50%;font-size:17px;flex:0 0 40px}.callHistoryEmpty{text-align:center;padding:34px 12px;color:#d8d2fa;border:1px dashed #a78bfa66;border-radius:18px}
 @media(max-width:520px){.callsStats{grid-template-columns:repeat(2,minmax(0,1fr))}.callHistoryItem{gap:9px;padding:10px}.callHistoryAvatar{width:42px;height:42px;flex-basis:42px}.callHistoryActions button{width:36px;height:36px;flex-basis:36px}}
 
+
+/* RAAZ full-screen call display */
+#incomingCallPanel,#activeCallPanel{padding:0;align-items:stretch;justify-content:stretch;background:radial-gradient(ellipse at 50% 12%,#5124a8 0%,#171044 48%,#07051c 100%);backdrop-filter:blur(18px)}
+#incomingCallPanel .callBox,#activeCallPanel .callBox{width:100%;max-width:none;min-height:100dvh;border:0;border-radius:0;padding:calc(34px + env(safe-area-inset-top)) 24px calc(30px + env(safe-area-inset-bottom));background:transparent;box-shadow:none;display:flex;flex-direction:column;align-items:center;justify-content:center}
+.callAvatar{width:116px;height:116px;border-radius:50%;display:grid;place-items:center;margin:0 auto 25px;font-size:48px;font-weight:900;background:linear-gradient(135deg,#9b5cff,#e43db5);border:4px solid #ffffff42;box-shadow:0 0 0 12px #ffffff0d,0 15px 50px #03011699}
+.callEyebrow{font-size:11px;letter-spacing:2px;color:#d6c5ff;margin:8px 0 16px}
+#incomingTitle{font-size:clamp(27px,6vw,38px);margin:0 0 8px}
+#incomingDescription{font-size:15px;margin:0;color:#d6cafa}
+.incomingActions{display:flex;justify-content:center;gap:55px;margin-top:clamp(70px,16vh,130px)}
+.incomingActions button{width:76px;height:76px;border-radius:50%;padding:0;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:4px}
+.incomingActions button span{font-size:28px}.incomingActions button small{font-size:11px}
+.incomingActions #acceptCallButton{background:linear-gradient(135deg,#16b978,#0b9563)}
+.incomingActions #declineCallButton{background:linear-gradient(135deg,#f04468,#bc174f)}
+.activeCallHeading{display:flex;align-items:center;gap:14px;width:min(100%,520px);margin:0 auto 20px;text-align:left}
+.smallAvatar{width:54px;height:54px;flex:0 0 54px;margin:0;font-size:23px;border-width:2px}
+.activeCallHeading h2{margin:0 0 4px;font-size:20px}.activeCallHeading p{margin:0}
+#activeCallPanel .videoArea{width:min(100%,680px);min-height:42vh;flex:1;max-height:68vh;margin:0 auto 22px;border:1px solid #ffffff24;border-radius:25px;background:#050414}
+#activeCallPanel #remoteVideo{height:100%;min-height:42vh;max-height:68vh;object-fit:cover}
+#activeCallPanel #localVideo{width:clamp(84px,24vw,130px);height:clamp(112px,31vw,170px);border-radius:18px}
+#activeCallPanel .callActions{width:min(100%,560px);grid-template-columns:repeat(4,minmax(0,1fr));gap:9px;margin-top:6px}
+#activeCallPanel .callActions button{min-height:58px;padding:8px 4px;border-radius:18px;font-size:12px}
+#activeCallPanel #endCallButton{background:linear-gradient(135deg,#e83b67,#a80d4a)}
+#chatSection .row #emojiButton{width:44px;flex:0 0 44px;height:46px;padding:0;border-radius:50%;font-size:20px}
+@media(max-width:420px){#activeCallPanel .callActions{grid-template-columns:repeat(2,minmax(0,1fr))}.incomingActions{gap:42px}}
+.settingsLanguage{display:flex;align-items:center;justify-content:space-between;gap:12px}.settingsLanguage select{max-width:180px;padding:11px;border-radius:12px;color:#fff;background:#160d42;border:1px solid #8b5cf688}
+
 </style>
 </head>
 <body>
@@ -263,6 +290,7 @@ main{max-width:760px;padding:8px 16px 112px;}
   </div>
   <div id="messages" aria-live="polite" aria-label="Chat messages"></div>
   <div class="row">
+    <button id="emojiButton" class="secondary" type="button" aria-label="Insert emoji">☺</button>
     <input id="chatInput" maxlength="3000" placeholder="Type a message…" aria-label="Type a message">
     <button id="sendButton" aria-label="Send message">➤</button>
   </div>
@@ -270,30 +298,32 @@ main{max-width:760px;padding:8px 16px 112px;}
 </main>
 
 <div id="incomingCallPanel" class="callPanel hidden">
-  <div class="callBox">
+  <div class="callBox incomingCallBox">
+    <div class="callAvatar" id="incomingAvatar">R</div>
+    <p class="callEyebrow" id="incomingTypeLabel">RAAZ · INCOMING CALL</p>
     <h2 id="incomingTitle">Incoming call</h2>
     <p id="incomingDescription" class="small">Someone is calling you.</p>
-    <div class="callActions">
-      <button id="acceptCallButton">Accept</button>
-      <button id="declineCallButton" class="danger">Decline</button>
+    <div class="incomingActions">
+      <button id="declineCallButton" class="danger"><span>✕</span><small>Decline</small></button>
+      <button id="acceptCallButton"><span>✓</span><small>Accept</small></button>
     </div>
   </div>
 </div>
 
 <div id="activeCallPanel" class="callPanel hidden">
-  <div class="callBox">
-    <h2 id="activeCallTitle">RAAZ Call</h2>
-    <p id="callStatus" class="small">Connecting…</p>
+  <div class="callBox activeCallBox">
+    <div class="activeCallHeading"><div class="callAvatar smallAvatar" id="activeCallAvatar">R</div><div><h2 id="activeCallTitle">RAAZ Call</h2><p id="callStatus" class="small">Connecting…</p></div></div>
     <div class="videoArea">
       <video id="remoteVideo" autoplay playsinline></video>
       <video id="localVideo" autoplay muted playsinline></video>
       <audio id="remoteAudio" class="callAudio" autoplay></audio>
     </div>
     <div class="callActions">
-      <button id="muteButton" class="secondary">Mute Mic</button>
-      <button id="cameraButton" class="secondary">Turn Camera Off</button>
+      <button id="muteButton" class="secondary">🎙 Mute</button>
+      <button id="cameraButton" class="secondary">▣ Camera Off</button>
+      <button id="speakerButton" class="secondary">🔊 Speaker</button>
+      <button id="endCallButton" class="danger">☎ End Call</button>
     </div>
-    <button id="endCallButton" class="danger">End Call</button>
   </div>
 </div>
 
@@ -699,8 +729,10 @@ function listenForIncomingCalls(){
   if(!ringing)return;
   const data=ringing.data();
   activeCallId=ringing.id;activeCallRef=ringing.ref;activeCallRole="callee";activeCallType=data.type;
-  $("incomingTitle").textContent="Incoming "+(data.type==="video"?"video":"audio")+" call";
-  $("incomingDescription").textContent="Someone is calling you. Accept the call?";
+  $("incomingTitle").textContent=data.callerName||"RAAZ User";
+  $("incomingAvatar").textContent=(data.callerName||"R").charAt(0).toUpperCase();
+  $("incomingTypeLabel").textContent="RAAZ · "+(data.type==="video"?"VIDEO":"AUDIO")+" CALL";
+  $("incomingDescription").textContent=data.type==="video"?"Incoming video call":"Incoming audio call";
   $("incomingCallPanel").classList.remove("hidden");
  },e=>showMessage("Incoming call error: "+e.message,true));
  listenCallHistory();
@@ -767,7 +799,9 @@ async function acceptCall(){
   activeCallType=data.type;activeCallRole="callee";
   localStream=await getMedia(activeCallType);
   $("localVideo").srcObject=localStream;
-  $("activeCallTitle").textContent=(activeCallType==="video"?"Video":"Audio")+" call";
+  $("activeCallTitle").textContent=(data.callerName||"RAAZ User");
+  $("activeCallAvatar").textContent=(data.callerName||"R").charAt(0).toUpperCase();
+  $("callStatus").textContent=activeCallType==="video"?"Video call":"Audio call";
   $("incomingCallPanel").classList.add("hidden");
   $("activeCallPanel").classList.remove("hidden");
   setCallStatus("Joining call…");
@@ -816,6 +850,22 @@ $("cameraButton").onclick=()=>{
  $("cameraButton").textContent=cameraOff?"Turn Camera On":"Turn Camera Off";
 };
 
+let speakerEnabled=true;
+$("speakerButton").onclick=()=>{
+ speakerEnabled=!speakerEnabled;
+ $("remoteAudio").muted=!speakerEnabled;
+ $("remoteVideo").muted=!speakerEnabled;
+ $("speakerButton").textContent=speakerEnabled?"🔊 Speaker":"🔇 Speaker Off";
+};
+$("emojiButton").onclick=()=>{
+ const field=$("chatInput"),emojis=["😀","😂","❤️","👍","🙏","😍","🔥","😊"];
+ const picker=document.getElementById("raazEmojiPicker");
+ if(picker){picker.remove();return;}
+ const panel=document.createElement("div");panel.id="raazEmojiPicker";panel.style.cssText="display:flex;gap:8px;flex-wrap:wrap;padding:10px;background:#241653;border-top:1px solid #ffffff22;justify-content:center";
+ emojis.forEach(emoji=>{const b=document.createElement("button");b.type="button";b.className="secondary";b.textContent=emoji;b.style.cssText="padding:8px 10px;font-size:20px";b.onclick=()=>{field.value+=emoji;field.focus();panel.remove();};panel.append(b);});
+ $("chatSection").insertBefore(panel,$("chatSection").querySelector(".row"));
+};
+
 // Reset demo account
 $("logoutButton").onclick=async()=>{
  if(!confirm("Reset this demo account? Your old profile and chats will remain saved."))return;
@@ -837,6 +887,27 @@ $("logoutButton").onclick=async()=>{
  }catch(e){showMessage(e.message,true);}
 };
 
+
+// Language preferences (Urdu, English, Arabic)
+const RAAZ_LANG={
+ en:{home:"Home",people:"People",calls:"Calls",videos:"Videos",settings:"Settings",welcome:"Welcome Back!",myChats:"My Chats",findPeople:"Find People",searchUser:"Search User",createProfile:"Create Your RAAZ Profile",yourName:"Your name",username:"Username e.g. malik123",chatPlaceholder:"Type a message…",send:"Send",accept:"Accept",decline:"Decline",mute:"🎙 Mute",unmute:"🎙 Unmute",cameraOff:"▣ Camera Off",cameraOn:"▣ Camera On",endCall:"☎ End Call",language:"App language"},
+ ur:{home:"ہوم",people:"لوگ",calls:"کالز",videos:"ویڈیو",settings:"سیٹنگز",welcome:"واپس خوش آمدید!",myChats:"میری چیٹس",findPeople:"لوگ تلاش کریں",searchUser:"صارف تلاش کریں",createProfile:"اپنا RAAZ پروفائل بنائیں",yourName:"آپ کا نام",username:"یوزرنیم مثلاً malik123",chatPlaceholder:"پیغام لکھیں…",send:"بھیجیں",accept:"کال وصول کریں",decline:"کال مسترد کریں",mute:"🎙 مائیک بند",unmute:"🎙 مائیک کھولیں",cameraOff:"▣ کیمرہ بند",cameraOn:"▣ کیمرہ کھولیں",endCall:"☎ کال ختم",language:"ایپ کی زبان"},
+ ar:{home:"الرئيسية",people:"الأشخاص",calls:"المكالمات",videos:"الفيديو",settings:"الإعدادات",welcome:"مرحباً بعودتك!",myChats:"محادثاتي",findPeople:"البحث عن أشخاص",searchUser:"بحث عن مستخدم",createProfile:"أنشئ ملف RAAZ",yourName:"اسمك",username:"اسم المستخدم",chatPlaceholder:"اكتب رسالة…",send:"إرسال",accept:"قبول",decline:"رفض",mute:"🎙 كتم",unmute:"🎙 إلغاء الكتم",cameraOff:"▣ إيقاف الكاميرا",cameraOn:"▣ تشغيل الكاميرا",endCall:"☎ إنهاء المكالمة",language:"لغة التطبيق"}
+};
+function applyLanguage(lang){
+ const chosen=RAAZ_LANG[lang]?lang:"ur";localStorage.setItem("raazLanguage",chosen);document.documentElement.lang=chosen;document.documentElement.dir=chosen==="ur"||chosen==="ar"?"rtl":"ltr";
+ const t=RAAZ_LANG[chosen];
+ const navKeys=["home","people","calls","videos","settings"];document.querySelectorAll("#bottomNav button").forEach((b,i)=>{const span=b.querySelector("span");b.childNodes[b.childNodes.length-1].textContent=t[navKeys[i]];});
+ const setText=(id,value)=>{const el=$(id);if(el&&value)el.textContent=value;};
+ setText("dashName",currentProfile?.name||"");
+ const welcome=document.querySelector("#dashboard>.card:first-child h2");if(welcome)welcome.textContent=t.welcome;
+ const chatsTitle=document.querySelector("#chatsPanel h2");if(chatsTitle)chatsTitle.textContent="👥 "+t.myChats;
+ const peopleTitle=document.querySelector("#peoplePanel h2");if(peopleTitle)peopleTitle.textContent=t.findPeople;
+ $("fullName").placeholder=t.yourName;$("username").placeholder=t.username;$("chatInput").placeholder=t.chatPlaceholder;
+ setText("createProfile",t.createProfile);setText("searchButton",t.searchUser);setText("acceptCallButton",t.accept);setText("declineCallButton",t.decline);
+ setText("endCallButton",t.endCall);setText("muteButton",micMuted?t.unmute:t.mute);setText("cameraButton",cameraOff?t.cameraOn:t.cameraOff);
+ if($("languageSelect"))$("languageSelect").value=chosen;
+}
 
 // Dashboard navigation
 function setDashboardTab(tab){
@@ -871,11 +942,13 @@ function setDashboardTab(tab){
   content.innerHTML=`
    <div class="settingsHead"><div><h2>⚙ Settings</h2><p class="small">اپنی RAAZ ایپ کو اپنی پسند کے مطابق بنائیں</p></div><div class="settingsAvatar">${(currentProfile?.name||"R").charAt(0).toUpperCase()}</div></div>
    <section class="settingsGroup"><h3>👤 Profile</h3><label class="settingsLabel" for="settingsName">Display name</label><input id="settingsName" maxlength="40" value="${escapeHTML(currentProfile?.name||"")}" placeholder="Your name"><button id="saveProfileName">Save Profile</button><p id="profileSaveStatus" class="small"></p></section>
+   <section class="settingsGroup"><h3>🌐 Language / زبان / اللغة</h3><div class="settingsLanguage"><span class="small">App language</span><select id="languageSelect" aria-label="App language"><option value="ur">اردو</option><option value="en">English</option><option value="ar">العربية</option></select></div><p class="small">زبان تبدیل کرنے سے دستیاب ایپ کے مینو اور بنیادی بٹن تبدیل ہوں گے۔</p></section>
    <section class="settingsGroup"><h3>🎨 Theme & Colors</h3><p class="small">اپنی پسند کا رنگ منتخب کریں۔ ایپ کا لے آؤٹ تبدیل نہیں ہوگا۔</p><div class="themeChoices"><button class="themeChoice" data-theme="purple" aria-label="Purple theme">🟣 Purple</button><button class="themeChoice" data-theme="blue" aria-label="Blue theme">🔵 Blue</button><button class="themeChoice" data-theme="pink" aria-label="Pink theme">💗 Pink</button></div><p class="small" id="themeStatus">موجودہ تھیم: ${savedTheme}</p></section>
    <section class="settingsGroup"><h3>🔔 Notifications</h3><p class="small">براؤزر کی اجازت سے نوٹیفکیشن فعال کرنے کی کوشش کریں۔</p><button class="secondary" id="enableNotifications">Enable Notifications</button><p id="notificationStatus" class="small">Status: ${("Notification" in window)?Notification.permission:"Not supported"}</p></section>
    <section class="settingsGroup"><h3>🔒 Privacy</h3><div class="privacyRow"><span>Sign-in mode</span><strong>Demo account</strong></div><div class="privacyRow"><span>Chat access</span><strong>Participants only</strong></div><p class="small">اپنی لاگ اِن معلومات کسی کے ساتھ شیئر نہ کریں۔ پرائیویسی کا اطلاق آپ کے Firebase قواعد پر بھی منحصر ہے۔</p></section>
    <section class="settingsGroup"><h3>📱 Account</h3><p class="small">ڈیمو اکاؤنٹ ری سیٹ کرنے سے نیا ڈیمو پروفائل شروع ہوگا۔ موجودہ محفوظ ڈیٹا خودکار طور پر حذف نہیں ہوگا۔</p><button class="danger" id="settingsReset">Reset Demo Account</button></section>
    <p class="small settingsFooter">RAAZ by Malik · Private Messaging</p>`;
+  if($("languageSelect")){$("languageSelect").value=localStorage.getItem("raazLanguage")||"ur";$ ("languageSelect").onchange=e=>applyLanguage(e.target.value);}
   content.querySelectorAll(".themeChoice").forEach(btn=>btn.addEventListener("click",()=>applyRaazTheme(btn.dataset.theme)));
   $("saveProfileName").onclick=async()=>{
    const name=$("settingsName").value.trim();
@@ -907,6 +980,7 @@ function applyRaazTheme(theme){
 try{applyRaazTheme(localStorage.getItem("raazTheme")||"purple");}catch(_){ }
 
 document.querySelectorAll("#bottomNav button").forEach(b=>b.addEventListener("click",()=>setDashboardTab(b.dataset.tab)));
+try{applyLanguage(localStorage.getItem("raazLanguage")||"ur");}catch(_){}
 
 // Service worker
 if("serviceWorker" in navigator){
