@@ -246,6 +246,25 @@ main{max-width:760px;padding:8px 16px 112px;}
 :root[data-raaz-theme="pink"] #chatSection .chatTop{background:linear-gradient(100deg,#9d174d,#be185d 60%,#6b21a8)}
 @media(max-width:420px){#raazToolsPanel .toolsGrid{grid-template-columns:repeat(2,minmax(0,1fr))}#raazToolsPanel .toolsGrid button{min-height:50px;padding:9px;font-size:11px}}
 
+
+/* RAAZ navigation and fixed chat-room layout */
+html,body{min-height:100%;}
+body{overflow-x:hidden;}
+#dashboard{padding-bottom:calc(90px + env(safe-area-inset-bottom));}
+#chatSection{display:flex;flex-direction:column;height:100dvh;min-height:0;max-height:100dvh;overflow:hidden;margin:0 auto;border-radius:0;}
+#chatSection .chatTop{flex:0 0 auto;}
+#messages{flex:1 1 auto;height:auto!important;min-height:0!important;max-height:none;overflow-y:auto;overscroll-behavior:contain; -webkit-overflow-scrolling:touch;}
+#chatSection .chatQuickTools{order:2;flex:0 0 auto;min-height:54px;overflow-x:auto;overflow-y:hidden;overscroll-behavior-x:contain;}
+#chatSection .row{order:3;flex:0 0 auto;}
+#chatSection .chatQuickTools button{flex:0 0 42px;width:42px;height:40px;}
+body.raaz-chat-open{overflow:hidden;height:100dvh;}
+body.raaz-chat-open main{height:100dvh;max-height:100dvh;overflow:hidden;padding:0;}
+body.raaz-chat-open header,body.raaz-chat-open #message{display:none!important;}
+body.raaz-chat-open #chatSection{width:100%;max-width:760px;}
+@media(max-width:760px){body.raaz-chat-open #chatSection{width:100%;max-width:none;height:100dvh;min-height:100dvh;max-height:100dvh;border-radius:0;} }
+/* Feature directory is a secondary catalogue; day-to-day actions stay in their natural places. */
+#raazToolsPanel{max-height:calc(100dvh - 110px);overflow-y:auto;overscroll-behavior:contain;}
+
 </style>
 </head>
 <body>
@@ -291,7 +310,7 @@ main{max-width:760px;padding:8px 16px 112px;}
     <div class="card" id="featureContent"><h2>RAAZ</h2><p class="small">Connect with your people.</p></div>
   </section>
   <section id="raazToolsPanel" class="card hidden">
-    <div class="toolsHead"><div><h2>✨ RAAZ کے تمام فیچرز</h2><p class="small">یہ بٹن اور مینو ابھی انٹرفیس میں شامل ہیں؛ ان کی Firebase سروس بعد میں جوڑی جائے گی۔</p></div><button id="closeAllFeatures" class="ghost">✕</button></div>
+    <div class="toolsHead"><div><h2>✨ RAAZ کے تمام فیچرز</h2><p class="small">یہ فیچر کی فہرست ہے؛ روزمرہ کے بٹن اپنی متعلقہ چیٹ، اسٹیٹس، کالز اور سیٹنگز میں رہیں گے۔</p></div><button id="closeAllFeatures" class="ghost">✕</button></div>
     <div class="toolsGroup"><h3>💬 چیٹ اور میسجز</h3><div class="toolsGrid">
       <button data-raaz-feature="نیا پیغام">✉️ نیا پیغام</button><button data-raaz-feature="پیغام کا جواب">↩️ Reply</button><button data-raaz-feature="پیغام فارورڈ">➡️ Forward</button><button data-raaz-feature="پیغام ایڈٹ">✏️ Edit</button><button data-raaz-feature="پیغام ڈیلیٹ">🗑️ Delete</button><button data-raaz-feature="ایموجی ری ایکشن">❤️ Reactions</button><button data-raaz-feature="پیغام پن">📌 Pin</button><button data-raaz-feature="اسٹار میسج">⭐ Star</button><button data-raaz-feature="اَن ریڈ">🔵 Mark Unread</button><button data-raaz-feature="چیٹ آرکائیو">🗃️ Archive</button><button data-raaz-feature="چیٹ میوٹ">🔕 Mute</button><button data-raaz-feature="چیٹ سرچ">🔎 Search Chat</button>
     </div></div>
@@ -542,12 +561,17 @@ function openChat(chatId,otherProfile,otherUid){
  if(messageListener){messageListener();messageListener=null;}
  activeChat=chatId;
  activeOther={...otherProfile,uid:otherUid};
+ document.body.classList.add("raaz-chat-open");
+ history.pushState({raazView:"chat",chatId},"",location.href);
  $("dashboard").classList.add("hidden");
  $("chatSection").classList.remove("hidden");
  $("chatTitle").textContent=otherProfile.name;
  $("chatPresence").textContent="@"+otherProfile.username+" · RAAZ private chat";
  $("chatAvatar").textContent=(otherProfile.name||"R").charAt(0).toUpperCase();
  $("messages").innerHTML="";
+ const quickTools=$("chatSection").querySelector(".chatQuickTools");
+ const composer=$("chatSection").querySelector(".row");
+ if(quickTools&&composer)composer.parentNode.insertBefore(quickTools,composer);
  const messagesRef=collection(db,"chats",chatId,"messages");
  messageListener=onSnapshot(messagesRef,snapshot=>{
   const items=[];
@@ -586,12 +610,22 @@ async function sendMessage(){
 }
 $("sendButton").onclick=sendMessage;
 $("chatInput").addEventListener("keydown",e=>{if(e.key==="Enter")sendMessage();});
-$("closeChat").onclick=()=>{
+function closeChatView(fromPopState=false){
  if(messageListener){messageListener();messageListener=null;}
  activeChat=null;activeOther=null;
+ document.body.classList.remove("raaz-chat-open");
  $("chatSection").classList.add("hidden");
  $("dashboard").classList.remove("hidden");
-};
+ if(!fromPopState && history.state && history.state.raazView==="chat") history.back();
+}
+$("closeChat").onclick=()=>closeChatView(false);
+// Android/browser Back closes the current screen first; it must not unload RAAZ.
+if(!history.state || !history.state.raazRoot){history.replaceState({raazRoot:true},"",location.href);}
+window.addEventListener("popstate",()=>{
+ if(activeChat){closeChatView(true);history.pushState({raazRoot:true},"",location.href);return;}
+ // Keep the single-page app on its dashboard instead of navigating away.
+ history.pushState({raazRoot:true},"",location.href);
+});
 
 // My chats
 function listenChats(){
@@ -1043,7 +1077,7 @@ document.addEventListener("click",e=>{const btn=e.target.closest("[data-raaz-fea
 /* RAAZ language + theme consistency layer */
 const RAAZ_UI_TRANSLATIONS={
  en:{
- 'تمام فیچرز':'All Features','RAAZ کے تمام فیچرز':'All RAAZ Features','یہ بٹن اور مینو ابھی انٹرفیس میں شامل ہیں؛ ان کی Firebase سروس بعد میں جوڑی جائے گی۔':'These buttons are arranged in the interface; some still need their Firebase services connected.',
+ 'تمام فیچرز':'All Features','RAAZ کے تمام فیچرز':'All RAAZ Features','یہ فیچر کی فہرست ہے؛ روزمرہ کے بٹن اپنی متعلقہ چیٹ، اسٹیٹس، کالز اور سیٹنگز میں رہیں گے۔':'These buttons are arranged in the interface; some still need their Firebase services connected.',
  'چیٹ اور میسجز':'Chats & Messages','میڈیا اور فائلز':'Media & Files','اسٹیٹس':'Status','گروپس اور رابطے':'Groups & Contacts','کالز':'Calls','پرائیویسی، بیک اپ اور دیگر':'Privacy, Backup & More',
  'نیا پیغام':'New Message','پیغام کا جواب':'Reply','پیغام فارورڈ':'Forward','پیغام ایڈٹ':'Edit Message','پیغام ڈیلیٹ':'Delete Message','ایموجی ری ایکشن':'Reactions','پیغام پن':'Pin Message','اسٹار میسج':'Star Message','اَن ریڈ':'Mark Unread','چیٹ آرکائیو':'Archive Chat','چیٹ میوٹ':'Mute Chat','چیٹ سرچ':'Search Chat',
  'تصویر بھیجنا':'Photo','ویڈیو بھیجنا':'Video','دستاویز بھیجنا':'Document','وائس میسج':'Voice Message','کیمرہ':'Camera','گیلری':'Gallery','لوکیشن شیئر':'Share Location','کانٹیکٹ شیئر':'Share Contact',
