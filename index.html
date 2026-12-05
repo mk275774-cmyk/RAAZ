@@ -283,6 +283,26 @@ body.raaz-chat-open #chatSection{width:100%;max-width:760px;}
 .photoCaptureActions{display:flex;gap:8px;justify-content:center;flex-wrap:wrap;margin-top:12px}
 .audioRouteTools{display:flex;gap:7px;flex-wrap:wrap;justify-content:center;margin:10px 0}
 .audioRouteTools button{font-size:12px;padding:9px 11px}
+
+/* RAAZ redesigned interface */
+:root{--raaz-radius:24px;--raaz-surface:rgba(25,19,59,.88)}
+body{background:radial-gradient(ellipse at 8% 0%,color-mix(in srgb,var(--purple) 34%,transparent),transparent 42%),radial-gradient(ellipse at 100% 35%,color-mix(in srgb,var(--blue) 24%,transparent),transparent 38%),linear-gradient(145deg,#09091d,#15102f 55%,#09091d)}
+#dashboard{display:block;max-width:760px;margin:0 auto;padding-bottom:105px}
+#dashboard>.card{background:linear-gradient(145deg,#21194beF,#171333F2);border:1px solid #ffffff20;border-radius:26px;box-shadow:0 18px 48px #05031380}
+#dashboard>.raazProfileHero{padding:20px 18px;margin:10px 0 16px;position:relative;overflow:hidden}
+.raazProfileHero:after{content:"";position:absolute;width:180px;height:180px;border-radius:50%;right:-75px;top:-100px;background:linear-gradient(135deg,var(--purple),var(--pink));filter:blur(55px);opacity:.38;pointer-events:none}
+.raazProfileIdentity{display:flex;align-items:center;gap:15px;position:relative;z-index:1}
+.raazDpButton{width:76px;height:76px;flex:0 0 76px;border-radius:25px;padding:0;position:relative;display:grid;place-items:center;background:linear-gradient(135deg,var(--purple),var(--pink),var(--blue));font-size:29px;font-weight:900;border:2px solid #ffffff70;box-shadow:0 8px 24px #0005;overflow:visible}
+.raazDpButton img{width:100%;height:100%;object-fit:cover;border-radius:22px}.raazDpButton i{position:absolute;right:-5px;bottom:-5px;width:25px;height:25px;border-radius:50%;display:grid;place-items:center;background:#fff;color:#28164e;border:2px solid #24184c;font-style:normal;font-size:17px}
+.raazProfileText{min-width:0}.raazProfileText h2{font-size:22px;margin:2px 0 3px}.raazEyebrow{font-size:9px;letter-spacing:2.4px;color:#d5b6ff;margin:0 0 5px;font-weight:800}.raazProfileActions{display:flex;gap:8px;flex-wrap:wrap;margin-top:16px;position:relative;z-index:1}.raazProfileActions button{font-size:12px;padding:9px 12px}.raazProfileActions #logoutButton{margin-left:auto}
+#chatsPanel,#peoplePanel,#featurePanel{margin:12px 0;padding:19px}#peoplePanel{min-height:210px}#featurePanel{min-height:250px}#raazToolsPanel{display:none!important}#openAllFeatures{display:none!important}
+#bottomNav{width:min(700px,calc(100% - 24px));padding:9px;border-radius:23px;background:#100d2bed;border:1px solid #ffffff26}#bottomNav button{font-size:11px;gap:5px}#bottomNav button span{font-size:21px}#bottomNav button.active{background:linear-gradient(135deg,var(--purple),var(--pink));}
+#chatSection{border-radius:0!important}#chatSection .chatTop{background:linear-gradient(110deg,color-mix(in srgb,var(--purple) 80%,#171333),#21194c 70%,color-mix(in srgb,var(--pink) 35%,#21194c))}
+.settingsGroup{border-radius:18px;background:#ffffff08;border:1px solid #ffffff16;padding:14px;margin:12px 0}.themeChoices{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px}.themeChoice{min-width:0;padding:11px 5px;font-size:11px}.layoutChoices{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}.layoutChoice{background:#ffffff10;border:1px solid #ffffff25;box-shadow:none;font-size:12px}.layoutChoice[aria-pressed=true]{outline:2px solid var(--pink);background:#ffffff20}.customColorRow{display:flex;align-items:center;gap:10px;margin-top:10px}.customColorRow input[type=color]{width:54px;height:42px;padding:3px;margin:0}
+body[data-raaz-layout="compact"] #chatsPanel .chatItem,body[data-raaz-layout="compact"] #peoplePanel .person{padding:9px;margin:5px 0}body[data-raaz-layout="wide"] #dashboard{max-width:1040px}body[data-raaz-layout="list"] #dashboard{max-width:650px}body[data-raaz-layout="list"] #chatsPanel #chatList{display:grid;grid-template-columns:1fr}
+.statusComposer{display:grid;gap:10px}.statusComposer textarea{width:100%;min-height:100px;background:#100b2d99;border:1px solid #ffffff25;border-radius:14px;padding:12px;color:white;font:inherit}.statusComposer .statusHint{font-size:12px;color:var(--muted)}
+@media(max-width:560px){#dashboard{padding:6px 12px 110px}.raazProfileHero{padding:16px!important}.raazDpButton{width:66px;height:66px;flex-basis:66px}.raazProfileText h2{font-size:19px}.themeChoices{grid-template-columns:repeat(2,minmax(0,1fr))}}
+
 </style>
 </head>
 <body>
@@ -304,12 +324,13 @@ body.raaz-chat-open #chatSection{width:100%;max-width:760px;}
 </section>
 
 <section id="dashboard" class="hidden">
-  <section class="card">
-    <h2>Welcome Back!</h2>
-    <div id="dashName"></div>
-    <p id="dashUsername" class="small">Stay connected with friends</p>
-    <button class="secondary" id="openAllFeatures">☰ تمام فیچرز</button>
-    <button class="secondary" id="logoutButton">Reset Demo Account</button>
+  <section class="card raazProfileHero">
+    <div class="raazProfileIdentity">
+      <button type="button" class="raazDpButton" id="profileDpButton" aria-label="پروفائل تصویر تبدیل کریں"><img id="profileDpImage" alt="Profile picture" class="hidden"><span id="profileDpInitial">R</span><i>＋</i></button>
+      <div class="raazProfileText"><p class="raazEyebrow">RAAZ PRIVATE WORLD</p><h2 id="dashName">Welcome Back!</h2><p id="dashUsername" class="small">Stay connected with friends</p></div>
+    </div>
+    <div class="raazProfileActions"><button class="secondary" id="profileCameraButton" type="button">📷 تصویر لیں</button><button class="secondary" id="profileGalleryButton" type="button">🖼️ گیلری</button><button class="ghost" id="logoutButton">Logout</button></div>
+    <input id="profileCameraInput" type="file" accept="image/*" capture="user" hidden><input id="profileGalleryInput" type="file" accept="image/*" hidden>
   </section>
 
   <section id="chatsPanel" class="card">
@@ -350,10 +371,10 @@ body.raaz-chat-open #chatSection{width:100%;max-width:760px;}
   </section>
 
   <nav id="bottomNav" aria-label="Main navigation">
-    <button class="active" data-tab="home"><span>⌂</span>Home</button>
-    <button data-tab="people"><span>♧</span>People</button>
+    <button class="active" data-tab="home"><span>▤</span>Chats</button>
+    <button data-tab="status"><span>◉</span>Status</button>
     <button data-tab="calls"><span>☎</span>Calls</button>
-    <button data-tab="videos"><span>▣</span>Videos</button>
+    <button data-tab="groups"><span>♧</span>Groups</button>
     <button data-tab="settings"><span>⚙</span>Settings</button>
   </nav>
 </section>
@@ -1382,6 +1403,28 @@ try{applyRaazTheme(localStorage.getItem('raazTheme')||'purple');applyLanguage(lo
 const raazUiObserver=new MutationObserver(()=>{const lang=localStorage.getItem('raazLanguage')||'ur';raazTranslateVisible(lang);});
 raazUiObserver.observe(document.body,{childList:true,subtree:true});
 
+
+
+// RAAZ redesign: profile photo, extended theme palette, personal layout and navigation.
+(function(){
+ const $id=id=>document.getElementById(id);
+ const dpImage=$id('profileDpImage'),dpInitial=$id('profileDpInitial');
+ function showDp(data){if(!dpImage||!dpInitial)return;if(data){dpImage.src=data;dpImage.classList.remove('hidden');dpInitial.classList.add('hidden');}else{dpImage.removeAttribute('src');dpImage.classList.add('hidden');dpInitial.classList.remove('hidden');dpInitial.textContent=(currentProfile?.name||'R').trim().charAt(0).toUpperCase();}}
+ try{showDp(localStorage.getItem('raazProfilePhoto')||'');}catch(_){showDp('');}
+ function pickPhoto(input){const file=input?.files?.[0];if(!file)return;if(!file.type.startsWith('image/')){showMessage('براہِ کرم تصویر منتخب کریں۔',true);return;}if(file.size>4*1024*1024){showMessage('تصویر 4 MB سے کم ہونی چاہیے۔',true);return;}const reader=new FileReader();reader.onload=()=>{try{localStorage.setItem('raazProfilePhoto',reader.result);showDp(reader.result);showMessage('پروفائل تصویر اس ڈیوائس پر محفوظ ہو گئی۔');}catch(e){showMessage('تصویر محفوظ نہیں ہو سکی؛ تصویر کا سائز کم کریں۔',true);}};reader.readAsDataURL(file);input.value='';}
+ $id('profileDpButton')?.addEventListener('click',()=>$id('profileGalleryInput').click());$id('profileCameraButton')?.addEventListener('click',()=>$id('profileCameraInput').click());$id('profileGalleryButton')?.addEventListener('click',()=>$id('profileGalleryInput').click());$id('profileCameraInput')?.addEventListener('change',e=>pickPhoto(e.target));$id('profileGalleryInput')?.addEventListener('change',e=>pickPhoto(e.target));
+ const palette={purple:['#7c3aed','#ec4899','#438bff'],blue:['#2563eb','#06b6d4','#38bdf8'],pink:['#db2777','#f472b6','#8b5cf6'],ocean:['#087e8b','#20c4b8','#3678d8'],emerald:['#059669','#34d399','#0f766e'],sunset:['#ea580c','#f43f5e','#9333ea'],midnight:['#475569','#6366f1','#0f172a'],rose:['#be185d','#fb7185','#7c3aed']};
+ function applyPalette(name,custom){let c=custom?[custom,'#ec4899','#438bff']:(palette[name]||palette.purple);document.documentElement.style.setProperty('--purple',c[0]);document.documentElement.style.setProperty('--pink',c[1]);document.documentElement.style.setProperty('--blue',c[2]);document.documentElement.style.setProperty('--mine',`linear-gradient(135deg,${c[0]},${c[1]})`);document.documentElement.style.setProperty('--bg',c[0]+'22');localStorage.setItem('raazTheme',custom?'custom':name);document.querySelectorAll('.themeChoice').forEach(b=>b.setAttribute('aria-pressed',String(b.dataset.theme===(custom?'custom':name))));const st=$id('themeStatus');if(st)st.textContent='موجودہ تھیم: '+(custom?'Custom':name);}
+ const oldApply=applyRaazTheme;applyRaazTheme=function(name){if(palette[name])applyPalette(name);else if(name==='custom'){const c=localStorage.getItem('raazCustomColor')||'#7c3aed';applyPalette('custom',c);}else if(oldApply)oldApply(name);};
+ const oldTab=setDashboardTab;setDashboardTab=function(tab){const mapped=tab==='groups'?'people':tab==='status'?'videos':tab;if(oldTab)oldTab(mapped);if(tab==='status'){const content=$id('featureContent');content.innerHTML=`<section class="settingsGroup"><h2>◉ اسٹیٹس</h2><p class="small">اپنا اسٹیٹس لکھیں یا تصویر/ویڈیو منتخب کریں۔</p><div class="statusComposer"><textarea id="raazStatusText" maxlength="500" placeholder="آپ کے ذہن میں کیا ہے؟"></textarea><input id="raazStatusMedia" type="file" accept="image/*,video/*"><button id="raazStatusSave">اسٹیٹس ڈرافٹ محفوظ کریں</button><p class="statusHint" id="raazStatusHint">یہ اسٹیٹس فی الحال صرف اسی ڈیوائس پر ڈرافٹ کے طور پر محفوظ ہوگا؛ تمام صارفین کو دکھانے کے لیے Firebase Storage اور Firestore rules درکار ہیں۔</p></div></section><section class="settingsGroup"><h3>آپ کے اسٹیٹس ڈرافٹس</h3><div id="raazStatusDrafts"></div></section>`;const draw=()=>{let arr=[];try{arr=JSON.parse(localStorage.getItem('raazStatusDrafts')||'[]')}catch(_){};$id('raazStatusDrafts').innerHTML=arr.length?arr.map((x,i)=>`<p class="privacyRow">${escapeHTML(x.text||x.file||'میڈیا ڈرافٹ')} <button class="danger" data-draft-delete="${i}">حذف</button></p>`).join(''):'<p class="small">ابھی کوئی ڈرافٹ نہیں۔</p>';content.querySelectorAll('[data-draft-delete]').forEach(b=>b.onclick=()=>{arr.splice(Number(b.dataset.draftDelete),1);localStorage.setItem('raazStatusDrafts',JSON.stringify(arr));draw();});};draw();$id('raazStatusSave').onclick=()=>{const txt=$id('raazStatusText').value.trim(),file=$id('raazStatusMedia').files[0];if(!txt&&!file){showMessage('اسٹیٹس کا متن یا میڈیا منتخب کریں۔',true);return;}let arr=[];try{arr=JSON.parse(localStorage.getItem('raazStatusDrafts')||'[]')}catch(_){}arr.unshift({text:txt,file:file?.name||'',createdAt:Date.now()});localStorage.setItem('raazStatusDrafts',JSON.stringify(arr.slice(0,30)));$id('raazStatusText').value='';$id('raazStatusMedia').value='';draw();showMessage('اسٹیٹس ڈرافٹ محفوظ ہو گیا۔');};}
+ if(tab==='groups'){const content=$id('featureContent');$id('featurePanel').style.display='block';$id('chatsPanel').style.display='none';$id('peoplePanel').style.display='none';content.innerHTML=`<section class="settingsGroup"><h2>👥 گروپس</h2><p>گروپ چیٹ، ممبرز اور ایڈمن کنٹرول کے لیے انٹرفیس تیار ہے۔</p><p class="small">موجودہ Firebase پروجیکٹ میں گروپ چیٹس کا الگ ڈیٹا ماڈل اور Firestore rules ابھی جوڑنے ہوں گے؛ اس لیے یہاں فرضی گروپ بنانے کا بٹن نہیں دیا گیا۔</p><button class="secondary" id="raazFindPeopleFromGroup">لوگ تلاش کریں</button></section>`;$id('raazFindPeopleFromGroup').onclick=()=>setDashboardTab('people');}document.querySelectorAll('#bottomNav button').forEach(b=>b.classList.toggle('active',b.dataset.tab===tab));};
+ // Build full theme/layout controls each time Settings is opened.
+ const themeRender=setDashboardTab;setDashboardTab=function(tab){themeRender(tab);if(tab!=='settings')return;const group=[...document.querySelectorAll('.settingsGroup')].find(x=>x.textContent.includes('Theme & Colors'));if(!group||group.dataset.raazExtended)return;group.dataset.raazExtended='1';group.querySelector('.themeChoices').innerHTML=`<button class="themeChoice" data-theme="purple">🟣 Purple</button><button class="themeChoice" data-theme="blue">🔵 Blue</button><button class="themeChoice" data-theme="pink">💗 Pink</button><button class="themeChoice" data-theme="ocean">🌊 Ocean</button><button class="themeChoice" data-theme="emerald">🌿 Emerald</button><button class="themeChoice" data-theme="sunset">🌅 Sunset</button><button class="themeChoice" data-theme="midnight">🌌 Midnight</button><button class="themeChoice" data-theme="rose">🌸 Rose</button>`;group.querySelectorAll('.themeChoice').forEach(b=>b.onclick=()=>applyPalette(b.dataset.theme));const layout=document.createElement('section');layout.className='settingsGroup';layout.innerHTML=`<h3>▦ اپنی اسکرین کا لے آؤٹ</h3><p class="small">ایپ کی ترتیب اپنی پسند سے منتخب کریں۔</p><div class="layoutChoices"><button class="layoutChoice" data-layout="classic">Classic</button><button class="layoutChoice" data-layout="wide">Wide</button><button class="layoutChoice" data-layout="compact">Compact</button><button class="layoutChoice" data-layout="list">List</button></div><div class="customColorRow"><label for="raazCustomColor">اپنا بنیادی رنگ</label><input id="raazCustomColor" type="color" value="${localStorage.getItem('raazCustomColor')||'#7c3aed'}"><button id="raazApplyCustom" class="secondary">رنگ لگائیں</button></div>`;group.after(layout);function setLayout(v){document.body.dataset.raazLayout=v;localStorage.setItem('raazLayout',v);layout.querySelectorAll('[data-layout]').forEach(b=>b.setAttribute('aria-pressed',String(b.dataset.layout===v)));}layout.querySelectorAll('[data-layout]').forEach(b=>b.onclick=()=>setLayout(b.dataset.layout));setLayout(localStorage.getItem('raazLayout')||'classic');$id('raazApplyCustom').onclick=()=>{const c=$id('raazCustomColor').value;localStorage.setItem('raazCustomColor',c);applyPalette('custom',c);};};
+ try{const saved=localStorage.getItem('raazTheme')||'purple';if(saved==='custom')applyPalette('custom',localStorage.getItem('raazCustomColor')||'#7c3aed');else applyPalette(saved);document.body.dataset.raazLayout=localStorage.getItem('raazLayout')||'classic';}catch(_){}
+ // Rename legacy tab labels in the app's language updater.
+ const baseLang=applyLanguage;applyLanguage=function(lang){if(baseLang)baseLang(lang);const labels={ur:['چیٹس','اسٹیٹس','کالز','گروپس','سیٹنگز'],en:['Chats','Status','Calls','Groups','Settings'],ar:['الدردشات','الحالة','المكالمات','المجموعات','الإعدادات']}[lang]||['چیٹس','اسٹیٹس','کالز','گروپس','سیٹنگز'];document.querySelectorAll('#bottomNav button').forEach((b,i)=>{const span=b.querySelector('span');if(span)b.lastChild.textContent=labels[i];});};
+window.setDashboardTab=setDashboardTab;window.applyRaazTheme=applyRaazTheme;window.applyLanguage=applyLanguage;
+})();
 
 // Service worker
 if("serviceWorker" in navigator){
