@@ -177,6 +177,23 @@ main{max-width:760px;padding:8px 16px 112px;}
 .settingsGroup h3{font-size:15px;margin:0 0 10px}.settingsLabel{display:block;font-size:12px;color:var(--muted);margin-top:8px}
 .settingsGroup input{margin:6px 0 10px}.themeChoices{display:flex;gap:8px;flex-wrap:wrap}.themeChoice{flex:1;min-width:90px;background:#ffffff12;border:1px solid #ffffff24;box-shadow:none}.privacyRow{display:flex;justify-content:space-between;gap:10px;padding:9px 0;border-bottom:1px solid #ffffff14;font-size:13px}.privacyRow strong{color:#d9c6ff}.settingsFooter{text-align:center;margin:18px 0 8px}
 
+
+/* Full-screen Calls page */
+.callsPage{width:100%;min-height:68vh;padding:clamp(14px,3vw,26px);border-radius:24px;background:linear-gradient(145deg,#130b3b,#111b58 58%,#25105a);border:1px solid #8b5cf655;box-shadow:0 18px 50px #05021d88;color:#fff}
+.callsHero{display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap;margin-bottom:20px}
+.callsHero h2{font-size:clamp(24px,5vw,32px);margin:0}.callsHero p{margin:5px 0 0;color:#c9c2f5}
+.callsStats{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:10px;margin:18px 0}
+.callsStat{padding:15px 8px;text-align:center;border-radius:17px;background:linear-gradient(145deg,#5122a8aa,#102d91aa);border:1px solid #a78bfa55;min-width:0}
+.callsStat b{display:block;font-size:clamp(22px,4vw,29px);margin-top:5px}.callsStat span{font-size:12px;color:#ddd6fe}
+.callsTools{display:flex;gap:9px;align-items:center;flex-wrap:wrap;margin:16px 0}
+.callsTools input{flex:1;min-width:150px;margin:0;background:#090d36aa;border-color:#8b5cf688}
+.callsFilters{display:flex;gap:7px;flex-wrap:wrap}.callsFilters button{margin:0;padding:9px 13px;border-radius:30px;background:#26145e;border:1px solid #a78bfa66;font-size:13px}.callsFilters button.active{background:linear-gradient(120deg,#8b2cf5,#d946ef);box-shadow:0 5px 18px #c026d355}
+.callHistoryList{display:grid;gap:10px}.callHistoryItem{display:flex;align-items:center;gap:12px;padding:13px;border-radius:18px;background:linear-gradient(110deg,#29135fcf,#102c78c9);border:1px solid #a78bfa55;min-width:0}
+.callHistoryAvatar{width:48px;height:48px;flex:0 0 48px;border-radius:50%;display:grid;place-items:center;background:linear-gradient(135deg,#8b5cf6,#ec4899);font-size:21px;font-weight:800}
+.callHistoryInfo{flex:1;min-width:0}.callHistoryInfo strong{display:block;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.callHistoryMeta{font-size:12px;color:#d4cff5;margin-top:5px;display:flex;gap:9px;flex-wrap:wrap}.callDirection{font-weight:700}.callDirection.missed{color:#ff7a9d}.callDirection.incoming{color:#55c7ff}.callDirection.outgoing{color:#65e6b5}
+.callHistoryActions{display:flex;align-items:center;gap:7px}.callHistoryActions button{width:40px;height:40px;padding:0;margin:0;border-radius:50%;font-size:17px;flex:0 0 40px}.callHistoryEmpty{text-align:center;padding:34px 12px;color:#d8d2fa;border:1px dashed #a78bfa66;border-radius:18px}
+@media(max-width:520px){.callsStats{grid-template-columns:repeat(2,minmax(0,1fr))}.callHistoryItem{gap:9px;padding:10px}.callHistoryAvatar{width:42px;height:42px;flex-basis:42px}.callHistoryActions button{width:36px;height:36px;flex-basis:36px}}
+
 </style>
 </head>
 <body>
@@ -312,6 +329,7 @@ const $=id=>document.getElementById(id);
 
 let currentUser=null,currentProfile=null,activeChat=null,activeOther=null;
 let messageListener=null,chatListener=null,incomingListener=null,starting=false;
+let callHistoryListeners=[],callHistoryRows=[],callHistoryFilter="all",callHistorySearch="";
 let activeCallId=null,activeCallRef=null,activeCallRole=null,activeCallType=null;
 let peer=null,localStream=null,remoteStream=null,callDocListener=null,candidateListener=null;
 let callBusy=false,remoteDescriptionReady=false,pendingCandidates=[],localCandidatesQueue=[];
@@ -641,6 +659,7 @@ async function startCall(type){
   activeCallId=activeCallRef.id;
   await setDoc(activeCallRef,{
    callerId:currentUser.uid,calleeId:activeOther.uid,chatId:activeChat,
+   callerName:currentProfile?.name||"RAAZ User",calleeName:activeOther.name||"RAAZ User",
    type,status:"ringing",
    offer:{type:peer.localDescription.type,sdp:peer.localDescription.sdp},
    createdAt:serverTimestamp()
@@ -684,6 +703,57 @@ function listenForIncomingCalls(){
   $("incomingDescription").textContent="Someone is calling you. Accept the call?";
   $("incomingCallPanel").classList.remove("hidden");
  },e=>showMessage("Incoming call error: "+e.message,true));
+ listenCallHistory();
+}
+function listenCallHistory(){
+ callHistoryListeners.forEach(stop=>stop());callHistoryListeners=[];
+ if(!currentUser)return;
+ const seen=new Map();
+ const update=()=>{callHistoryRows=Array.from(seen.values()).sort((a,b)=>timestampMs(b.createdAt)-timestampMs(a.createdAt));if(document.querySelector(".callsPage"))renderCallHistory();};
+ ["callerId","calleeId"].forEach(field=>{
+  const q=query(collection(db,"calls"),where(field,"==",currentUser.uid));
+  const stop=onSnapshot(q,snapshot=>{snapshot.docs.forEach(d=>seen.set(d.id,{id:d.id,...d.data()}));update();},e=>showMessage("Call history error: "+e.message,true));
+  callHistoryListeners.push(stop);
+ });
+}
+function timestampMs(value){if(!value)return 0;if(typeof value.toMillis==="function")return value.toMillis();if(value.seconds)return value.seconds*1000;return 0;}
+function formatCallDate(value){const ms=timestampMs(value);return ms?new Date(ms).toLocaleString():"وقت دستیاب نہیں";}
+function callKind(row){if(row.status==="ringing"||row.status==="active")return "active";if(row.calleeId===currentUser.uid&&!row.answeredAt)return "missed";return row.callerId===currentUser.uid?"outgoing":"incoming";}
+function renderCallHistory(){
+ const list=$("callHistoryList");if(!list)return;
+ const rows=callHistoryRows.filter(row=>{
+  const kind=callKind(row),otherId=row.callerId===currentUser.uid?row.calleeId:row.callerId;
+  const name=row.otherName||row.contactName||"";
+  const matchesSearch=name.toLowerCase().includes(callHistorySearch);
+  const matchesFilter=callHistoryFilter==="all"||callHistoryFilter===kind||callHistoryFilter===row.type;
+  return matchesSearch&&matchesFilter;
+ });
+ const total=callHistoryRows.length,out=callHistoryRows.filter(r=>r.callerId===currentUser.uid).length,incoming=callHistoryRows.filter(r=>r.calleeId===currentUser.uid).length,missed=callHistoryRows.filter(r=>callKind(r)==="missed").length;
+ if($("callsTotal"))$("callsTotal").textContent=total;if($("callsOutgoing"))$("callsOutgoing").textContent=out;if($("callsIncoming"))$("callsIncoming").textContent=incoming;if($("callsMissed"))$("callsMissed").textContent=missed;
+ if(!rows.length){list.innerHTML='<div class="callHistoryEmpty">ابھی کوئی کال موجود نہیں۔ چیٹ کھول کر آڈیو یا ویڈیو کال شروع کریں۔</div>';return;}
+ list.innerHTML="";
+ rows.forEach(row=>{
+  const isCaller=row.callerId===currentUser.uid,kind=callKind(row),name=row.callerName||row.calleeName||row.otherName||"RAAZ User",direction=kind==="missed"?"Missed Call":kind==="outgoing"?"Outgoing Call":kind==="incoming"?"Incoming Call":"Call in progress",duration=Number(row.durationSeconds)>0?formatDuration(row.durationSeconds):"—",date=formatCallDate(row.createdAt);
+  const item=document.createElement("article");item.className="callHistoryItem";
+  const avatar=document.createElement("div");avatar.className="callHistoryAvatar";avatar.textContent=name.charAt(0).toUpperCase();
+  const info=document.createElement("div");info.className="callHistoryInfo";
+  const title=document.createElement("strong");title.textContent=name;
+  const meta=document.createElement("div");meta.className="callHistoryMeta";
+  const dir=document.createElement("span");dir.className="callDirection "+kind;dir.textContent=(kind==="outgoing"?"↗ ":kind==="incoming"?"↙ ":kind==="missed"?"✕ ":"• ")+direction;
+  const type=document.createElement("span");type.textContent=row.type==="video"?"▣ Video":"☎ Audio";
+  const time=document.createElement("span");time.textContent=date;
+  const dur=document.createElement("span");dur.textContent="◷ "+duration;
+  meta.append(dir,type,time,dur);info.append(title,meta);
+  const actions=document.createElement("div");actions.className="callHistoryActions";
+  const callBtn=document.createElement("button");callBtn.type="button";callBtn.title=row.type==="video"?"Video call":"Audio call";callBtn.textContent=row.type==="video"?"▣":"☎";callBtn.onclick=()=>openCallFromHistory(row,isCaller);
+  actions.append(callBtn);item.append(avatar,info,actions);list.append(item);
+ });
+}
+function formatDuration(seconds){const m=Math.floor(seconds/60),s=seconds%60;return String(m).padStart(2,"0")+":"+String(s).padStart(2,"0");}
+async function openCallFromHistory(row,isCaller){
+ const uid=isCaller?row.calleeId:row.callerId;
+ try{const snap=await getDoc(doc(db,"users",uid));if(!snap.exists())throw new Error("User profile unavailable");await startChat(uid,snap.data());startCall(row.type==="video"?"video":"audio");}
+ catch(e){showMessage("Could not call this person: "+e.message,true);}
 }
 $("acceptCallButton").onclick=acceptCall;
 async function acceptCall(){
@@ -709,7 +779,7 @@ async function acceptCall(){
   await peer.setLocalDescription(answer);
   await updateDoc(activeCallRef,{
    answer:{type:peer.localDescription.type,sdp:peer.localDescription.sdp},
-   status:"active"
+   status:"active",answeredAt:serverTimestamp(),callStartedAt:serverTimestamp()
   });
   callDocListener=onSnapshot(activeCallRef,callSnap=>{
    if(callSnap.exists()&&callSnap.data().status==="ended"){
@@ -730,7 +800,7 @@ $("declineCallButton").onclick=async()=>{
 $("endCallButton").onclick=async()=>{
  const ref=activeCallRef;
  resetCallUI();
- try{if(ref)await updateDoc(ref,{status:"ended",endedAt:serverTimestamp()});}
+ try{if(ref){const snap=await getDoc(ref);const started=snap.exists()?timestampMs(snap.data().callStartedAt):0;await updateDoc(ref,{status:"ended",endedAt:serverTimestamp(),durationSeconds:started?Math.max(0,Math.floor((Date.now()-started)/1000)):0});}}
  catch(e){console.warn("Could not update call end:",e);}
 };
 $("muteButton").onclick=()=>{
@@ -753,6 +823,7 @@ $("logoutButton").onclick=async()=>{
   if(messageListener)messageListener();
   if(chatListener)chatListener();
   if(incomingListener)incomingListener();
+  callHistoryListeners.forEach(stop=>stop());callHistoryListeners=[];callHistoryRows=[];
   if(activeCallRef){
    try{await updateDoc(activeCallRef,{status:"ended",endedAt:serverTimestamp()});}catch(_){}
   }
@@ -774,7 +845,26 @@ function setDashboardTab(tab){
  people.style.display=tab==="people"?"block":"none";
  feature.style.display=["calls","videos","settings"].includes(tab)?"block":"none";
  const content=$("featureContent");
- if(tab==="calls")content.innerHTML='<h2>Audio Calls</h2><p class="small">کسی دوست کے ساتھ چیٹ کھولیں، پھر فون کے نشان سے آڈیو کال شروع کریں۔</p>';
+ if(tab==="calls"){
+  content.innerHTML=`<section class="callsPage">
+   <div class="callsHero"><div><h2>☎ Calls</h2><p>آپ کی تمام آڈیو اور ویڈیو کالز ایک جگہ</p></div><button id="refreshCalls" class="secondary">↻ Refresh</button></div>
+   <div class="callsStats">
+    <div class="callsStat"><span>کل کالز</span><b id="callsTotal">0</b></div>
+    <div class="callsStat"><span>آؤٹ گوئنگ</span><b id="callsOutgoing">0</b></div>
+    <div class="callsStat"><span>اِن کمنگ</span><b id="callsIncoming">0</b></div>
+    <div class="callsStat"><span>مسڈ کالز</span><b id="callsMissed">0</b></div>
+   </div>
+   <div class="callsTools"><input id="callsSearch" placeholder="نام تلاش کریں…" aria-label="Search calls"><div class="callsFilters">
+    <button class="active" data-call-filter="all">تمام</button><button data-call-filter="incoming">Incoming</button><button data-call-filter="outgoing">Outgoing</button><button data-call-filter="missed">Missed</button><button data-call-filter="audio">Audio</button><button data-call-filter="video">Video</button>
+   </div></div>
+   <div id="callHistoryList" class="callHistoryList"><div class="callHistoryEmpty">کال ہسٹری لوڈ ہو رہی ہے…</div></div>
+  </section>`;
+  renderCallHistory();
+  $("refreshCalls").onclick=()=>{renderCallHistory();};
+  $("callsSearch").value=callHistorySearch;
+  $("callsSearch").oninput=e=>{callHistorySearch=e.target.value.toLowerCase();renderCallHistory();};
+  content.querySelectorAll("[data-call-filter]").forEach(btn=>btn.addEventListener("click",()=>{callHistoryFilter=btn.dataset.callFilter;content.querySelectorAll("[data-call-filter]").forEach(b=>b.classList.toggle("active",b===btn));renderCallHistory();}));
+ }
  if(tab==="videos")content.innerHTML='<h2>Video Calls</h2><p class="small">کسی دوست کے ساتھ چیٹ کھولیں، پھر ویڈیو کے نشان سے ویڈیو کال شروع کریں۔</p>';
  if(tab==="settings"){
   const savedTheme=localStorage.getItem("raazTheme")||"purple";
