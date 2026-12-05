@@ -221,6 +221,58 @@ main{max-width:760px;padding:8px 16px 112px;}
 @media(max-width:420px){#activeCallPanel .callActions{grid-template-columns:repeat(2,minmax(0,1fr))}.incomingActions{gap:42px}}
 .settingsLanguage{display:flex;align-items:center;justify-content:space-between;gap:12px}.settingsLanguage select{max-width:180px;padding:11px;border-radius:12px;color:#fff;background:#160d42;border:1px solid #8b5cf688}
 
+
+/* Chat Room v2 — clean full-height layout, aligned for LTR and RTL */
+body.chat-open>header{display:none;}body.chat-open main{max-width:none;margin:0;padding:0;}body.chat-open #message{display:none;}
+#chatSection{display:flex;flex-direction:column;max-width:790px;width:100%;height:calc(100dvh - 18px);min-height:420px;margin:8px auto 0;padding:0;overflow:hidden;border-radius:26px;border:1px solid #9865ff70;background:#100a35;box-shadow:0 24px 70px #05021eaa;}
+#chatSection .chatTop{flex:0 0 auto;min-height:82px;padding:12px 16px;gap:12px;background:linear-gradient(112deg,#351078,#211064 58%,#43105f);border-bottom:1px solid #c5a0ff30;}
+#closeChat{width:42px!important;height:42px;flex:0 0 42px;font-size:27px;}
+.chatIdentity{display:flex;align-items:center;gap:12px;flex:1;min-width:0;}
+#chatAvatar{width:49px;height:49px;flex:0 0 49px;border-radius:50%;}
+#chatAvatar:after{content:"";position:absolute;width:10px;height:10px;right:0;bottom:1px;border-radius:50%;background:#35e68b;border:2px solid #291064;}
+#chatTitle{font-size:16px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;}
+.chatStatus{display:flex;align-items:center;gap:6px;}
+.statusDot{display:inline-block;width:7px;height:7px;border-radius:50%;background:#44e69a;box-shadow:0 0 9px #44e69a;}
+.callButtons{gap:8px;}
+.callButtons button{width:42px;height:42px;flex-basis:42px;font-size:18px;}
+.chatNotice{flex:0 0 auto;display:flex;justify-content:center;align-items:center;gap:7px;padding:9px 12px;background:#ffffff08;border-bottom:1px solid #ffffff0c;color:#cbb8f4;font-size:9px;letter-spacing:1.5px;font-weight:800;}
+#messages{flex:1 1 auto;width:100%;height:auto;min-height:0;padding:20px clamp(12px,3vw,24px);overflow-y:auto;overscroll-behavior:contain;scroll-behavior:smooth;}
+#messages:before{content:none;}
+.msg{max-width:min(82%,520px);margin:9px 0;padding:12px 15px;border-radius:18px 18px 18px 5px;font-size:14px;line-height:1.55;}
+.msg:not(.mine){margin-inline-end:auto;margin-left:0;margin-right:0;}
+.msg.mine{margin-inline-start:auto;margin-left:0;margin-right:0;border-radius:18px 18px 5px 18px;}
+.msg small{font-size:10px;opacity:.82;}
+.emptyChatState{max-width:300px;margin:10vh auto 0;text-align:center;padding:22px 18px;border:1px solid #ffffff16;border-radius:22px;background:#ffffff08;color:#d8cbfa;}
+.emptyChatState .emptyIcon{font-size:34px;margin-bottom:8px;}
+.emptyChatState strong{display:block;color:#fff;margin-bottom:6px;}
+.composerWrap{flex:0 0 auto;padding:9px 13px calc(10px + env(safe-area-inset-bottom));background:linear-gradient(100deg,#1a1048,#211052);border-top:1px solid #ffffff1a;}
+.composerHint{font-size:9px;color:#a99bc9;text-align:center;margin:0 0 7px;letter-spacing:.2px;}
+#chatSection .row{display:flex;align-items:center;gap:9px;min-height:58px;padding:0;background:transparent;border:0;}
+#chatSection .row #emojiButton{width:46px;height:46px;flex:0 0 46px;border-radius:50%;font-size:21px;background:#ffffff12;border:1px solid #ffffff20;box-shadow:none;}
+#chatInput{height:48px;min-width:0;flex:1;margin:0;padding:0 17px;border-radius:25px;background:#0d082b;border:1px solid #9163ed80;font-size:14px;}
+#sendButton{width:48px;height:48px;flex:0 0 48px;border-radius:50%;padding:0;font-size:20px;}
+#raazEmojiPicker{flex:0 0 auto;border-radius:18px;margin:0 12px 8px!important;border:1px solid #ffffff20;}
+@media(max-width:760px){
+ #chatSection{width:100%;max-width:none;height:calc(100dvh - 8px);min-height:360px;margin:0;border-radius:22px;}body.chat-open #chatSection{height:100dvh;min-height:100dvh;border-radius:0;}
+ #chatSection .chatTop{min-height:74px;padding:10px 10px;gap:8px;}
+ #closeChat{width:38px!important;height:38px;flex-basis:38px;}
+ #chatAvatar{width:43px;height:43px;flex-basis:43px;}
+ .chatIdentity{gap:9px;}
+ #chatTitle{font-size:14px;}
+ .chatTop .small{font-size:10px;}
+ .callButtons{gap:5px;}
+ .callButtons button{width:36px;height:36px;flex-basis:36px;font-size:15px;}
+ .chatNotice{padding:7px;font-size:8px;}
+ #messages{padding:16px 12px;}
+ .msg{max-width:88%;font-size:14px;padding:11px 13px;}
+ .composerWrap{padding:8px 9px calc(8px + env(safe-area-inset-bottom));}
+ .composerHint{display:none;}
+ #chatSection .row{gap:7px;min-height:54px;}
+ #chatSection .row #emojiButton{width:42px;height:42px;flex-basis:42px;}
+ #chatInput{height:44px;font-size:13px;padding:0 13px;}
+ #sendButton{width:44px;height:44px;flex-basis:44px;}
+}
+
 </style>
 </head>
 <body>
@@ -275,24 +327,30 @@ main{max-width:760px;padding:8px 16px 112px;}
 </section>
 <div id="message"></div>
 
-<section id="chatSection" class="card hidden">
+<section id="chatSection" class="card hidden" aria-label="RAAZ Chat Room">
   <div class="chatTop">
     <button id="closeChat" class="ghost" aria-label="Back to dashboard">‹</button>
-    <div class="avatar" id="chatAvatar">R</div>
-    <div class="chatInfo">
-      <h2 id="chatTitle">Chat</h2>
-      <div class="small" id="chatPresence">RAAZ private conversation</div>
+    <div class="chatIdentity">
+      <div class="avatar" id="chatAvatar">R</div>
+      <div class="chatInfo">
+        <h2 id="chatTitle">Chat</h2>
+        <div class="small chatStatus"><span class="statusDot"></span><span id="chatPresence">RAAZ private conversation</span></div>
+      </div>
     </div>
     <div class="callButtons">
       <button id="audioCallButton" title="Audio call" aria-label="Audio call">☎</button>
       <button id="videoCallButton" title="Video call" aria-label="Video call">▣</button>
     </div>
   </div>
+  <div class="chatNotice"><span>🔒</span><span>PRIVATE CONVERSATION</span></div>
   <div id="messages" aria-live="polite" aria-label="Chat messages"></div>
-  <div class="row">
-    <button id="emojiButton" class="secondary" type="button" aria-label="Insert emoji">☺</button>
-    <input id="chatInput" maxlength="3000" placeholder="Type a message…" aria-label="Type a message">
-    <button id="sendButton" aria-label="Send message">➤</button>
+  <div class="composerWrap">
+    <div class="composerHint">Your messages stay in this private chat</div>
+    <div class="row">
+      <button id="emojiButton" class="secondary" type="button" aria-label="Insert emoji">☺</button>
+      <input id="chatInput" maxlength="3000" placeholder="Type a message…" aria-label="Type a message">
+      <button id="sendButton" aria-label="Send message">➤</button>
+    </div>
   </div>
 </section>
 </main>
@@ -493,6 +551,7 @@ function openChat(chatId,otherProfile,otherUid){
  activeChat=chatId;
  activeOther={...otherProfile,uid:otherUid};
  $("dashboard").classList.add("hidden");
+ document.body.classList.add("chat-open");
  $("chatSection").classList.remove("hidden");
  $("chatTitle").textContent=otherProfile.name;
  $("chatPresence").textContent="@"+otherProfile.username+" · RAAZ private chat";
@@ -504,6 +563,11 @@ function openChat(chatId,otherProfile,otherUid){
   snapshot.forEach(d=>items.push({id:d.id,...d.data()}));
   items.sort((a,b)=>(a.createdAt?.toMillis?.()||0)-(b.createdAt?.toMillis?.()||0));
   $("messages").innerHTML="";
+  if(!items.length){
+   const empty=document.createElement("div");empty.className="emptyChatState";
+   empty.innerHTML='<div class="emptyIcon">✦</div><strong>Start your conversation</strong><span>Send a message to begin chatting privately.</span>';
+   $("messages").append(empty);
+  }
   items.forEach(item=>{
    const bubble=document.createElement("div");
    bubble.className="msg"+(item.senderId===currentUser.uid?" mine":"");
@@ -513,7 +577,7 @@ function openChat(chatId,otherProfile,otherUid){
    if(item.createdAt&&typeof item.createdAt.toDate==="function"){
     time=item.createdAt.toDate().toLocaleTimeString([], {hour:"numeric",minute:"2-digit"});
    }
-   label.textContent=(time?time+"  ·  ":"")+(item.senderId===currentUser.uid?"You":"Message");
+   label.textContent=time+(item.senderId===currentUser.uid?"  ·  ✓✓":"");
    bubble.append(content,label);$("messages").append(bubble);
   });
   $("messages").scrollTop=$("messages").scrollHeight;
@@ -537,9 +601,11 @@ async function sendMessage(){
 $("sendButton").onclick=sendMessage;
 $("chatInput").addEventListener("keydown",e=>{if(e.key==="Enter")sendMessage();});
 $("closeChat").onclick=()=>{
+ const picker=document.getElementById("raazEmojiPicker");if(picker)picker.remove();
  if(messageListener){messageListener();messageListener=null;}
  activeChat=null;activeOther=null;
  $("chatSection").classList.add("hidden");
+ document.body.classList.remove("chat-open");
  $("dashboard").classList.remove("hidden");
 };
 
