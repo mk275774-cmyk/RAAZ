@@ -224,6 +224,28 @@ main{max-width:760px;padding:8px 16px 112px;}
 
 .toolsHead{display:flex;align-items:flex-start;justify-content:space-between;gap:12px}.toolsHead h2{margin-bottom:4px}.toolsGroup{margin:18px 0;padding-top:14px;border-top:1px solid #ffffff20}.toolsGroup h3{font-size:15px;margin:0 0 10px;color:#eadbff}.toolsGrid{display:grid;grid-template-columns:repeat(auto-fit,minmax(125px,1fr));gap:8px}.toolsGrid button{min-height:44px;padding:9px 8px;font-size:12px;white-space:normal;background:linear-gradient(120deg,#39216f,#542a83);border:1px solid #ffffff20;box-shadow:none}.chatQuickTools{display:flex;gap:8px;overflow-x:auto;padding:8px 14px 12px;background:#1a1242}.chatQuickTools button{flex:0 0 40px;width:40px;height:38px;padding:0;border-radius:12px;background:#39256f;border:1px solid #ffffff22;box-shadow:none;font-size:17px}
 
+
+/* RAAZ organized feature directory + complete theme palettes */
+#raazToolsPanel{padding:16px;background:linear-gradient(145deg,#211451ee,#160e3bee);border:1px solid #ffffff20;border-radius:24px}
+#raazToolsPanel .toolsHead{position:sticky;top:0;z-index:3;padding:10px 2px 14px;background:linear-gradient(145deg,#211451f5,#160e3bf5);border-bottom:1px solid #ffffff18}
+#raazToolsPanel .toolsHead h2{font-size:20px;margin:0 0 5px}
+#raazToolsPanel .toolsGroup{margin:14px 0 0;padding:14px;border:1px solid #ffffff18;border-radius:18px;background:linear-gradient(135deg,#ffffff0c,#ffffff04)}
+#raazToolsPanel .toolsGroup h3{display:flex;align-items:center;gap:8px;margin:0 0 12px;font-size:14px;color:#f3eaff}
+#raazToolsPanel .toolsGrid{grid-template-columns:repeat(2,minmax(0,1fr));gap:9px}
+#raazToolsPanel .toolsGrid button{display:flex;align-items:center;justify-content:flex-start;gap:7px;min-height:52px;padding:10px 12px;border-radius:14px;text-align:start;line-height:1.35;font-size:12px;background:linear-gradient(135deg,#38216f,#25184f);border:1px solid #ffffff1c;box-shadow:0 5px 14px #08051d30;white-space:normal}
+#raazToolsPanel .toolsGrid button:active{filter:brightness(1.2)}
+.settingsGroup{background:linear-gradient(135deg,#ffffff12,#ffffff06);border-color:#ffffff24}
+.themeChoice[aria-pressed="true"]{outline:2px solid #fff;box-shadow:0 0 0 4px #ffffff22,inset 0 0 0 1px #fff}
+:root[data-raaz-theme="blue"]{--purple:#2563eb;--violet:#38bdf8;--pink:#0ea5e9;--blue:#60a5fa;--mine:linear-gradient(135deg,#2563eb,#0ea5e9 55%,#38bdf8);--theirs:#172f5e}
+:root[data-raaz-theme="pink"]{--purple:#db2777;--violet:#f472b6;--pink:#ec4899;--blue:#8b5cf6;--mine:linear-gradient(135deg,#db2777,#ec4899 55%,#8b5cf6);--theirs:#512044}
+:root[data-raaz-theme="blue"] body{background:radial-gradient(ellipse at 8% 0%,#2563eb55,transparent 36%),radial-gradient(ellipse at 100% 24%,#0ea5e944,transparent 34%),linear-gradient(155deg,#06152d,#0b2450 58%,#07152e)}
+:root[data-raaz-theme="blue"] #dashboard>.card:first-child{background:linear-gradient(112deg,#1d4ed8,#2563eb 56%,#0891b2)}
+:root[data-raaz-theme="blue"] #chatSection .chatTop{background:linear-gradient(100deg,#1d4ed8,#1e40af 60%,#075985)}
+:root[data-raaz-theme="pink"] body{background:radial-gradient(ellipse at 8% 0%,#db277755,transparent 36%),radial-gradient(ellipse at 100% 24%,#8b5cf644,transparent 34%),linear-gradient(155deg,#26091f,#421039 58%,#1d0b2c)}
+:root[data-raaz-theme="pink"] #dashboard>.card:first-child{background:linear-gradient(112deg,#be185d,#db2777 56%,#9333ea)}
+:root[data-raaz-theme="pink"] #chatSection .chatTop{background:linear-gradient(100deg,#9d174d,#be185d 60%,#6b21a8)}
+@media(max-width:420px){#raazToolsPanel .toolsGrid{grid-template-columns:repeat(2,minmax(0,1fr))}#raazToolsPanel .toolsGrid button{min-height:50px;padding:9px;font-size:11px}}
+
 </style>
 </head>
 <body>
@@ -1015,6 +1037,62 @@ const allToolsPanel=document.getElementById("raazToolsPanel");
 if(document.getElementById("openAllFeatures")){document.getElementById("openAllFeatures").onclick=()=>{allToolsPanel.classList.remove("hidden");allToolsPanel.scrollIntoView({behavior:"smooth",block:"start"});};}
 if(document.getElementById("closeAllFeatures")){document.getElementById("closeAllFeatures").onclick=()=>allToolsPanel.classList.add("hidden");}
 document.addEventListener("click",e=>{const btn=e.target.closest("[data-raaz-feature]");if(!btn)return;const feature=btn.dataset.raazFeature;showMessage("“"+feature+"” کا بٹن شامل ہے۔ اس کا Firebase کنکشن اگلے مرحلے میں مکمل ہوگا۔");});
+
+
+
+/* RAAZ language + theme consistency layer */
+const RAAZ_UI_TRANSLATIONS={
+ en:{
+ 'تمام فیچرز':'All Features','RAAZ کے تمام فیچرز':'All RAAZ Features','یہ بٹن اور مینو ابھی انٹرفیس میں شامل ہیں؛ ان کی Firebase سروس بعد میں جوڑی جائے گی۔':'These buttons are arranged in the interface; some still need their Firebase services connected.',
+ 'چیٹ اور میسجز':'Chats & Messages','میڈیا اور فائلز':'Media & Files','اسٹیٹس':'Status','گروپس اور رابطے':'Groups & Contacts','کالز':'Calls','پرائیویسی، بیک اپ اور دیگر':'Privacy, Backup & More',
+ 'نیا پیغام':'New Message','پیغام کا جواب':'Reply','پیغام فارورڈ':'Forward','پیغام ایڈٹ':'Edit Message','پیغام ڈیلیٹ':'Delete Message','ایموجی ری ایکشن':'Reactions','پیغام پن':'Pin Message','اسٹار میسج':'Star Message','اَن ریڈ':'Mark Unread','چیٹ آرکائیو':'Archive Chat','چیٹ میوٹ':'Mute Chat','چیٹ سرچ':'Search Chat',
+ 'تصویر بھیجنا':'Photo','ویڈیو بھیجنا':'Video','دستاویز بھیجنا':'Document','وائس میسج':'Voice Message','کیمرہ':'Camera','گیلری':'Gallery','لوکیشن شیئر':'Share Location','کانٹیکٹ شیئر':'Share Contact',
+ 'اسٹیٹس لگانا':'Add Status','اسٹیٹس دیکھنا':'View Status','اسٹیٹس ویورز':'Status Viewers','اسٹیٹس پرائیویسی':'Status Privacy','اسٹیٹس ڈیلیٹ':'Delete Status',
+ 'گروپ بنانا':'Create Group','گروپ ممبرز':'Add Members','ممبر ہٹانا':'Remove Member','گروپ ایڈمن':'Group Admin','QR کوڈ':'QR Code','کانٹیکٹس سنک':'Sync Contacts',
+ 'آڈیو کال':'Audio Call','ویڈیو کال':'Video Call','کال ہسٹری':'Call History','مسڈ کالز':'Missed Calls','لاسٹ سین':'Last Seen','آن لائن اسٹیٹس':'Online Status','ریڈ رسید':'Read Receipts','بلاک یوزر':'Block User','رپورٹ یوزر':'Report User','نوٹیفکیشن':'Notifications','ملٹی ڈیوائس':'Linked Devices','چیٹ بیک اپ':'Chat Backup','چیٹ ریسٹور':'Restore Chats','زبان':'Language','تھیم':'Theme','اکاؤنٹ سیٹنگز':'Account Settings',
+ 'واپس خوش آمدید!':'Welcome Back!','میری چیٹس':'My Chats','لوگ تلاش کریں':'Find People','صارف تلاش کریں':'Search User','آپ کی چیٹس یہاں نظر آئیں گی۔':'Your chats will appear here.','اپنا نام اور منفرد یوزرنیم منتخب کریں۔':'Choose your name and a unique username.','نام تلاش کریں…':'Search names…',
+ 'آپ کی تمام آڈیو اور ویڈیو کالز ایک جگہ':'All your audio and video calls in one place','کل کالز':'Total Calls','آؤٹ گوئنگ':'Outgoing','اِن کمنگ':'Incoming','مسڈ کالز':'Missed Calls','تمام':'All','کال ہسٹری لوڈ ہو رہی ہے…':'Loading call history…',
+ 'موجودہ تھیم:':'Current theme:','پروفائل':'Profile','ڈسپلے نام':'Display name','محفوظ کریں':'Save','پروفائل محفوظ ہو گیا۔':'Profile saved.','نام کم از کم 2 حروف کا ہونا چاہیے۔':'Name must be at least 2 characters.','آپ کی لاگ اِن معلومات کسی کے ساتھ شیئر نہ کریں۔ پرائیویسی کا اطلاق آپ کے Firebase قواعد پر بھی منحصر ہے۔':'Do not share your sign-in details. Privacy also depends on your Firebase rules.','ڈیمو اکاؤنٹ ری سیٹ کرنے سے نیا ڈیمو پروفائل شروع ہوگا۔ موجودہ محفوظ ڈیٹا خودکار طور پر حذف نہیں ہوگا۔':'Resetting the demo account starts a new demo profile. Existing saved data will not be deleted automatically.','زبان تبدیل کرنے سے دستیاب ایپ کے مینو اور بنیادی بٹن تبدیل ہوں گے۔':'Changing the language updates supported app menus and main buttons.','آپ کی تمام آڈیو اور ویڈیو کالز ایک جگہ':'All your audio and video calls in one place','کسی دوست کے ساتھ چیٹ کھولیں، پھر ویڈیو کے نشان سے ویڈیو کال شروع کریں۔':'Open a chat with a friend, then tap the video icon to start a video call.','اپنی پسند کا رنگ منتخب کریں۔ ایپ کا لے آؤٹ تبدیل نہیں ہوگا۔':'Choose your preferred color. The app layout will stay the same.','زبان تبدیل کرنے سے دستیاب ایپ کے مینو اور بنیادی بٹن تبدیل ہوں گے۔':'Changing the language updates supported app menus and main buttons.'
+ },
+ ur:{
+ 'All Features':'تمام فیچرز','RAAZ کے تمام فیچرز':'RAAZ کے تمام فیچرز','Chats & Messages':'چیٹ اور میسجز','Media & Files':'میڈیا اور فائلز','Status':'اسٹیٹس','Groups & Contacts':'گروپس اور رابطے','Calls':'کالز','Privacy, Backup & More':'پرائیویسی، بیک اپ اور دیگر',
+ 'New Message':'نیا پیغام','Reply':'جواب دیں','Forward':'فارورڈ کریں','Edit Message':'پیغام ایڈٹ کریں','Delete Message':'پیغام ڈیلیٹ کریں','Reactions':'ایموجی ری ایکشن','Pin Message':'پیغام پن کریں','Star Message':'اسٹار میسج','Mark Unread':'اَن ریڈ کریں','Archive Chat':'چیٹ آرکائیو کریں','Mute Chat':'چیٹ میوٹ کریں','Search Chat':'چیٹ تلاش کریں',
+ 'Photo':'تصویر','Video':'ویڈیو','Document':'دستاویز','Voice Message':'وائس میسج','Camera':'کیمرہ','Gallery':'گیلری','Share Location':'لوکیشن شیئر کریں','Share Contact':'کانٹیکٹ شیئر کریں','Add Status':'اسٹیٹس لگائیں','View Status':'اسٹیٹس دیکھیں','Status Viewers':'اسٹیٹس دیکھنے والے','Status Privacy':'اسٹیٹس پرائیویسی','Delete Status':'اسٹیٹس ڈیلیٹ کریں',
+ 'Create Group':'گروپ بنائیں','Add Members':'ممبر شامل کریں','Remove Member':'ممبر ہٹائیں','Group Admin':'گروپ ایڈمن','QR Code':'کیو آر کوڈ','Sync Contacts':'کانٹیکٹس سنک کریں','Audio Call':'آڈیو کال','Video Call':'ویڈیو کال','Call History':'کال ہسٹری','Missed Calls':'مسڈ کالز','Last Seen':'لاسٹ سین','Online Status':'آن لائن اسٹیٹس','Read Receipts':'ریڈ رسید','Block User':'یوزر بلاک کریں','Report User':'یوزر رپورٹ کریں','Notifications':'نوٹیفکیشن','Linked Devices':'لنکڈ ڈیوائسز','Chat Backup':'چیٹ بیک اپ','Restore Chats':'چیٹ بحال کریں','Language':'زبان','Theme':'تھیم','Account Settings':'اکاؤنٹ سیٹنگز',
+ 'Welcome Back!':'واپس خوش آمدید!','My Chats':'میری چیٹس','Find People':'لوگ تلاش کریں','Search User':'صارف تلاش کریں','Your chats will appear here.':'آپ کی چیٹس یہاں نظر آئیں گی۔','Choose your name and a unique username.':'اپنا نام اور منفرد یوزرنیم منتخب کریں۔','Profile':'پروفائل','Display name':'ڈسپلے نام','Save Profile':'پروفائل محفوظ کریں','App language':'ایپ کی زبان','Theme & Colors':'تھیم اور رنگ','Notifications':'نوٹیفکیشن','Privacy':'پرائیویسی','Account':'اکاؤنٹ','Enable Notifications':'نوٹیفکیشن فعال کریں','Reset Demo Account':'ڈیمو اکاؤنٹ ری سیٹ کریں','Total Calls':'کل کالز','Outgoing':'آؤٹ گوئنگ','Incoming':'اِن کمنگ','All':'تمام','Loading call history…':'کال ہسٹری لوڈ ہو رہی ہے…'
+ },
+ ar:{
+ 'تمام فیچرز':'كل الميزات','RAAZ کے تمام فیچرز':'كل ميزات RAAZ','چیٹ اور میسجز':'الدردشات والرسائل','میڈیا اور فائلز':'الوسائط والملفات','اسٹیٹس':'الحالة','گروپس اور رابطے':'المجموعات وجهات الاتصال','کالز':'المكالمات','پرائیویسی، بیک اپ اور دیگر':'الخصوصية والنسخ الاحتياطي والمزيد',
+ 'نیا پیغام':'رسالة جديدة','پیغام کا جواب':'رد','پیغام فارورڈ':'إعادة توجيه','پیغام ایڈٹ':'تعديل الرسالة','پیغام ڈیلیٹ':'حذف الرسالة','ایموجی ری ایکشن':'التفاعلات','پیغام پن':'تثبيت الرسالة','اسٹار میسج':'تمييز بنجمة','اَن ریڈ':'غير مقروء','چیٹ آرکائیو':'أرشفة الدردشة','چیٹ میوٹ':'كتم الدردشة','چیٹ سرچ':'بحث في الدردشة',
+ 'تصویر بھیجنا':'صورة','ویڈیو بھیجنا':'فيديو','دستاویز بھیجنا':'مستند','وائس میسج':'رسالة صوتية','کیمرہ':'الكاميرا','گیلری':'المعرض','لوکیشن شیئر':'مشاركة الموقع','کانٹیکٹ شیئر':'مشاركة جهة اتصال','اسٹیٹس لگانا':'إضافة حالة','اسٹیٹس دیکھنا':'عرض الحالة','اسٹیٹس ویورز':'مشاهدو الحالة','اسٹیٹس پرائیویسی':'خصوصية الحالة','اسٹیٹس ڈیلیٹ':'حذف الحالة',
+ 'گروپ بنانا':'إنشاء مجموعة','گروپ ممبرز':'إضافة أعضاء','ممبر ہٹانا':'إزالة عضو','گروپ ایڈمن':'مشرف المجموعة','QR کوڈ':'رمز QR','کانٹیکٹس سنک':'مزامنة جهات الاتصال','آڈیو کال':'مكالمة صوتية','ویڈیو کال':'مكالمة فيديو','کال ہسٹری':'سجل المكالمات','مسڈ کالز':'المكالمات الفائتة','لاسٹ سین':'آخر ظهور','آن لائن اسٹیٹس':'حالة الاتصال','ریڈ رسید':'إيصالات القراءة','بلاک یوزر':'حظر مستخدم','رپورٹ یوزر':'الإبلاغ عن مستخدم','نوٹیفکیشن':'الإشعارات','ملٹی ڈیوائس':'الأجهزة المرتبطة','چیٹ بیک اپ':'نسخ احتياطي للدردشة','چیٹ ریسٹور':'استعادة الدردشات','زبان':'اللغة','تھیم':'السمة','اکاؤنٹ سیٹنگز':'إعدادات الحساب',
+ 'واپس خوش آمدید!':'مرحباً بعودتك!','میری چیٹس':'محادثاتي','لوگ تلاش کریں':'البحث عن أشخاص','صارف تلاش کریں':'بحث عن مستخدم','آپ کی چیٹس یہاں نظر آئیں گی۔':'ستظهر محادثاتك هنا.','اپنا نام اور منفرد یوزرنیم منتخب کریں۔':'اختر اسمك واسم مستخدم فريداً.','کل کالز':'إجمالي المكالمات','آؤٹ گوئنگ':'الصادرة','اِن کمنگ':'الواردة','تمام':'الكل','کال ہسٹری لوڈ ہو رہی ہے…':'جارٍ تحميل سجل المكالمات…','Profile':'الملف الشخصي','Display name':'اسم العرض','Save Profile':'حفظ الملف الشخصي','App language':'لغة التطبيق','Theme & Colors':'السمة والألوان','Notifications':'الإشعارات','Privacy':'الخصوصية','Account':'الحساب','Enable Notifications':'تفعيل الإشعارات','Reset Demo Account':'إعادة تعيين الحساب التجريبي','Welcome Back!':'مرحباً بعودتك!','My Chats':'محادثاتي','Find People':'البحث عن أشخاص','Search User':'بحث عن مستخدم','Video Calls':'مكالمات الفيديو','Audio':'صوتي','Video':'فيديو','Incoming':'الواردة','Outgoing':'الصادرة','Missed':'الفائتة','Refresh':'تحديث','All':'الكل'
+ }
+};
+function raazTranslateVisible(lang){
+ const dict=RAAZ_UI_TRANSLATIONS[lang]||RAAZ_UI_TRANSLATIONS.ur;
+ const skip=new Set(['SCRIPT','STYLE','INPUT','TEXTAREA','OPTION','SELECT']);
+ const walk=document.createTreeWalker(document.body,NodeFilter.SHOW_TEXT);
+ const nodes=[];while(walk.nextNode())nodes.push(walk.currentNode);
+ for(const node of nodes){const el=node.parentElement;if(!el||skip.has(el.tagName)||el.closest('#messages,.msg,#chatList .chatItem,#searchResult,#dashName,#dashUsername'))continue;
+  const raw=node.nodeValue,trim=raw.trim();if(!trim)continue;
+  if(dict[trim])node.nodeValue=raw.replace(trim,dict[trim]);
+ }
+ document.querySelectorAll('[data-raaz-feature]').forEach(btn=>{const key=btn.getAttribute('data-raaz-feature');const label=dict[key];if(label){if(!btn.dataset.raazIcon)btn.dataset.raazIcon=(btn.textContent.match(/^\s*[^\p{L}\p{N}]+/u)||[''])[0];const next=btn.dataset.raazIcon+label;if(btn.textContent!==next)btn.textContent=next;}});
+ const select=document.getElementById('languageSelect');if(select)select.value=lang;
+ document.querySelectorAll('.themeChoice').forEach(b=>b.setAttribute('aria-pressed',String(b.dataset.theme===(localStorage.getItem('raazTheme')||'purple'))));
+}
+const raazBaseApplyLanguage=applyLanguage;
+applyLanguage=function(lang){const chosen=RAAZ_LANG[lang]?lang:'ur';raazBaseApplyLanguage(chosen);raazTranslateVisible(chosen);};
+const raazBaseSetDashboardTab=setDashboardTab;
+setDashboardTab=function(tab){raazBaseSetDashboardTab(tab);applyLanguage(localStorage.getItem('raazLanguage')||'ur');};
+const raazBaseApplyTheme=applyRaazTheme;
+applyRaazTheme=function(theme){raazBaseApplyTheme(theme);const chosen=['purple','blue','pink'].includes(theme)?theme:'purple';document.documentElement.setAttribute('data-raaz-theme',chosen);document.querySelectorAll('.themeChoice').forEach(b=>b.setAttribute('aria-pressed',String(b.dataset.theme===chosen)));const status=document.getElementById('themeStatus');if(status){const lang=localStorage.getItem('raazLanguage')||'ur';status.textContent=(lang==='en'?'Current theme: ':lang==='ar'?'السمة الحالية: ':'موجودہ تھیم: ')+chosen;}};
+// Apply saved preferences and keep newly rendered app panels in the selected language.
+try{applyRaazTheme(localStorage.getItem('raazTheme')||'purple');applyLanguage(localStorage.getItem('raazLanguage')||'ur');}catch(e){console.warn('RAAZ preferences:',e);}
+const raazUiObserver=new MutationObserver(()=>{const lang=localStorage.getItem('raazLanguage')||'ur';raazTranslateVisible(lang);});
+raazUiObserver.observe(document.body,{childList:true,subtree:true});
+
 
 // Service worker
 if("serviceWorker" in navigator){
