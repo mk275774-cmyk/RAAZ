@@ -222,7 +222,7 @@ main{max-width:760px;padding:8px 16px 112px;}
 .callFilterStrip button span{font-size:21px;line-height:1.1}
 .beautyControl{display:flex;align-items:center;gap:10px;margin-top:10px;padding:8px 4px;color:#eadfff;font-size:12px}.beautyControl input{flex:1;accent-color:#d946ef;min-width:90px}.beautyValue{min-width:28px;text-align:right;color:#fff}.callFilterStrip button.active{background:linear-gradient(135deg,#8b5cf6,#d946ef);border-color:#ffd4ff;box-shadow:0 0 0 2px #d946ef44}
 #activeCallPanel:not(.video-call-mode) .callFilters{display:none}
-#activeCallPanel .callActions{width:min(100%,560px);grid-template-columns:repeat(4,minmax(0,1fr));gap:9px;margin-top:6px}
+#activeCallPanel .callActions{width:min(100%,680px);grid-template-columns:repeat(5,minmax(0,1fr));gap:9px;margin-top:6px}
 #activeCallPanel .callActions button{min-height:58px;padding:8px 4px;border-radius:18px;font-size:12px}
 #activeCallPanel #endCallButton{background:linear-gradient(135deg,#e83b67,#a80d4a)}
 #chatSection .row #emojiButton{width:44px;flex:0 0 44px;height:46px;padding:0;border-radius:50%;font-size:20px}
@@ -429,6 +429,7 @@ body.raaz-chat-open #chatSection{width:100%;max-width:760px;}
     <div class="callActions">
       <button id="muteButton" class="secondary">🎙 Mute</button>
       <button id="cameraButton" class="secondary">▣ Camera Off</button>
+      <button id="switchCameraButton" class="secondary" type="button" style="display:none">🔄 بیک کیمرہ</button>
       <button id="speakerButton" class="secondary">🔈 اسپیکر بند</button>
       <button id="endCallButton" class="danger">☎ End Call</button>
     </div>
@@ -477,7 +478,7 @@ let callHistoryListeners=[],callHistoryRows=[],callHistoryFilter="all",callHisto
 let activeCallId=null,activeCallRef=null,activeCallRole=null,activeCallType=null;
 let peer=null,localStream=null,remoteStream=null,callDocListener=null,candidateListener=null;
 let callBusy=false,remoteDescriptionReady=false,pendingCandidates=[],localCandidatesQueue=[];
-let micMuted=false,cameraOff=false;
+let micMuted=false,cameraOff=false,currentCameraFacing="user";
 
 const rtcConfig={
   iceServers:[
@@ -588,17 +589,38 @@ $("searchButton").onclick=async()=>{
 
 // Start or open chat
 async function startChat(otherUid,otherProfile){
+ // Guard against taps before Firebase login/profile loading has completed.
+ if(!currentUser || !currentUser.uid){showMessage("اکاؤنٹ ابھی تیار نہیں۔ چند سیکنڈ بعد دوبارہ کوشش کریں۔",true);return;}
+ if(!otherUid || !otherProfile){showMessage("اس صارف کی معلومات دستیاب نہیں۔ دوبارہ تلاش کریں۔",true);return;}
+ if(otherUid===currentUser.uid){showMessage("آپ اپنے ساتھ چیٹ شروع نہیں کر سکتے۔",true);return;}
  const ids=[currentUser.uid,otherUid].sort();
  const chatId=ids.join("_");
  const chatRef=doc(db,"chats",chatId);
+ const searchResult=$("searchResult");
  try{
+  showMessage("چیٹ کھولی جا رہی ہے…");
   const snap=await getDoc(chatRef);
   if(!snap.exists()){
-   try{await setDoc(chatRef,{participants:ids,createdAt:serverTimestamp()});}
-   catch(e){const check=await getDoc(chatRef);if(!check.exists())throw e;}
+   await setDoc(chatRef,{participants:ids,createdAt:serverTimestamp()});
+  }else{
+   const participants=snap.data().participants;
+   if(!Array.isArray(participants) || !participants.includes(currentUser.uid) || !participants.includes(otherUid)){
+    throw new Error("اس چیٹ کے ممبرز کی معلومات درست نہیں۔");
+   }
   }
   openChat(chatId,otherProfile,otherUid);
- }catch(e){showMessage("Chat error: "+e.message,true);}
+  showMessage("چیٹ کھل گئی۔");
+ }catch(e){
+  console.error("RAAZ startChat failed",{code:e.code,message:e.message,chatId});
+  let message=e.message||"Unknown error";
+  if(e.code==="permission-denied" || /insufficient permissions/i.test(message)){
+   message="Firebase اجازت روک رہا ہے (Missing or insufficient permissions)۔ Firestore Rules میں chats اور messages کے لیے signed-in participants کو اجازت دینی ہوگی۔";
+  }else if(e.code==="unavailable"){
+   message="انٹرنیٹ یا Firebase سرور دستیاب نہیں۔ کنکشن چیک کرکے دوبارہ کوشش کریں۔";
+  }
+  showMessage("چیٹ شروع نہیں ہوئی: "+message,true);
+  if(searchResult)searchResult.dataset.chatError=e.code||"unknown";
+ }
 }
 
 // Open chat and listen to messages
@@ -638,7 +660,7 @@ function openChat(chatId,otherProfile,otherUid){
    bubble.append(content,label);$("messages").append(bubble);
   });
   $("messages").scrollTop=$("messages").scrollHeight;
- },error=>showMessage("Message loading error: "+error.message,true));
+ },error=>showMessage("پیغامات لوڈ نہیں ہوئے: "+(error.code==="permission-denied"?"Firestore Rules میں اس چیٹ کے participants کو messages پڑھنے کی اجازت نہیں۔":error.message),true));
  $("chatSection").scrollIntoView({behavior:"smooth"});
 }
 
@@ -808,11 +830,12 @@ function clearMedia(){
 }
 function resetCallUI(){
  stopCallListeners();clearMedia();
- activeCallId=null;activeCallRef=null;activeCallRole=null;activeCallType=null;
+ activeCallId=null;activeCallRef=null;activeCallRole=null;activeCallType=null;currentCameraFacing="user";
  remoteDescriptionReady=false;pendingCandidates=[];localCandidatesQueue=[];callBusy=false;
  micMuted=false;cameraOff=false;
  $("muteButton").textContent="Mute Mic";
  $("cameraButton").textContent="Turn Camera Off";
+ $("switchCameraButton").style.display="none";$("switchCameraButton").textContent="🔄 بیک کیمرہ";
  $("incomingCallPanel").classList.add("hidden");
  $("activeCallPanel").classList.add("hidden");
 }
@@ -906,7 +929,7 @@ async function startCall(type){
   activeCallType=type;activeCallRole="caller";
   localStream=await getMedia(type);
   $("localVideo").srcObject=localStream;
-  if(type==="video"){$("activeCallPanel").classList.add("video-call-mode");await setupFilteredVideo();}
+  if(type==="video"){$("activeCallPanel").classList.add("video-call-mode");$("switchCameraButton").style.display="inline-flex";await setupFilteredVideo();}
   $("activeCallTitle").textContent=(type==="video"?"Video":"Audio")+" call with "+activeOther.name;
   $("activeCallPanel").classList.remove("hidden");
   setCallStatus("Preparing call…");
@@ -1028,7 +1051,7 @@ async function acceptCall(){
   activeCallType=data.type;activeCallRole="callee";
   localStream=await getMedia(activeCallType);
   $("localVideo").srcObject=localStream;
-  if(activeCallType==="video"){$("activeCallPanel").classList.add("video-call-mode");await setupFilteredVideo();}
+  if(activeCallType==="video"){$("activeCallPanel").classList.add("video-call-mode");$("switchCameraButton").style.display="inline-flex";await setupFilteredVideo();}
   $("activeCallTitle").textContent=(data.callerName||"RAAZ User");
   $("activeCallAvatar").textContent=(data.callerName||"R").charAt(0).toUpperCase();
   $("callStatus").textContent=activeCallType==="video"?"Video call":"Audio call";
@@ -1080,6 +1103,41 @@ $("cameraButton").onclick=()=>{
  if(filteredVideoTrack)filteredVideoTrack.enabled=!cameraOff;
  $("cameraButton").textContent=cameraOff?"Turn Camera On":"Turn Camera Off";
 };
+
+// Switch the active video-call camera while keeping the microphone and WebRTC canvas track alive.
+async function switchCallCamera(){
+ if(!localStream||activeCallType!=="video"){showMessage("بیک کیمرہ صرف ویڈیو کال کے دوران تبدیل ہو سکتا ہے۔",true);return;}
+ const button=$("switchCameraButton");
+ button.disabled=true;
+ const oldTrack=localStream.getVideoTracks()[0]||null;
+ const nextFacing=currentCameraFacing==="user"?"environment":"user";
+ const constraints={audio:false,video:{facingMode:{ideal:nextFacing},width:{ideal:1280},height:{ideal:720},frameRate:{ideal:30,max:30}}};
+ try{
+  let cameraStream;
+  try{cameraStream=await navigator.mediaDevices.getUserMedia(constraints);}
+  catch(firstError){
+   // Some Android devices allow only one active camera at a time.
+   if(oldTrack)oldTrack.stop();
+   cameraStream=await navigator.mediaDevices.getUserMedia(constraints);
+  }
+  const newTrack=cameraStream.getVideoTracks()[0];
+  if(!newTrack)throw new Error("منتخب کیمرہ دستیاب نہیں ہوا۔");
+  if(oldTrack){localStream.removeTrack(oldTrack);if(oldTrack.readyState!=="ended")oldTrack.stop();}
+  localStream.addTrack(newTrack);
+  currentCameraFacing=nextFacing;
+  cameraOff=false;newTrack.enabled=true;
+  $("localVideo").srcObject=localStream;
+  try{await $("localVideo").play();}catch(_){}
+  if(filteredVideoTrack)filteredVideoTrack.enabled=true;
+  $("cameraButton").textContent="Turn Camera Off";
+  button.textContent=nextFacing==="environment"?"🔄 فرنٹ کیمرہ":"🔄 بیک کیمرہ";
+  showMessage(nextFacing==="environment"?"بیک کیمرہ آن ہو گیا۔":"فرنٹ کیمرہ آن ہو گیا۔");
+ }catch(error){
+  console.error("Camera switch failed:",error);
+  showMessage("کیمرہ تبدیل نہیں ہو سکا: "+(error.message||"اس ڈیوائس پر دوسرا کیمرہ دستیاب نہیں۔"),true);
+ }finally{button.disabled=false;}
+}
+$("switchCameraButton").onclick=switchCallCamera;
 
 let speakerEnabled=false;
 let selectedAudioRoute="default";
