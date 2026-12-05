@@ -52,7 +52,8 @@ button.ghost{background:#ffffff12;border:1px solid #ffffff20;color:white;box-sha
 #chatsPanel,#peoplePanel{min-width:0}
 #chatList{display:flex;flex-direction:column;gap:10px}
 .person,.chatItem{padding:14px;background:linear-gradient(120deg,#38236f,#25194f);border:1px solid #ffffff16;border-radius:17px;margin:8px 0;overflow:hidden}
-.person button,#chatSection{grid-column:1/-1;padding:0;overflow:hidden;background:linear-gradient(155deg,#21144e,#160f39);border:1px solid #ffffff20}
+.person button,.chatItem button{margin-top:8px}
+#chatSection{grid-column:1/-1;padding:0;overflow:hidden;background:linear-gradient(155deg,#21144e,#160f39);border:1px solid #ffffff20}
 #chatSection .chatTop{display:flex;align-items:center;gap:12px;padding:16px 18px;background:linear-gradient(100deg,#45218d,#29206a 60%,#42205f);border-bottom:1px solid #ffffff1c}
 #chatTitle{margin:0;font-size:17px}
 .chatTop .small{margin:3px 0 0}
@@ -115,9 +116,7 @@ main{max-width:760px;padding:8px 16px 112px;}
 .chatItem{display:flex;align-items:center;gap:12px;position:relative;margin:0;padding:13px 14px;border-radius:20px;background:linear-gradient(115deg,#33206f,#21164f);border:1px solid #ffffff12;min-height:86px;}
 .chatItem:before{content:attr(data-initial);width:54px;height:54px;flex:0 0 54px;border-radius:50%;display:grid;place-items:center;background:linear-gradient(135deg,#b36bff,#ed48b5);font-size:21px;font-weight:900;color:white;box-shadow:0 4px 14px #08051d55;}
 .chatItem strong{display:block;min-width:0;flex:1;font-size:15px;line-height:1.35;overflow-wrap:anywhere;}
-.chatItem{cursor:pointer;transition:transform .16s ease,filter .16s ease;}
-.chatItem:hover{filter:brightness(1.12);transform:translateY(-1px)}
-.chatItem:focus-visible{outline:2px solid #e879f9;outline-offset:3px}
+.chatItem button{margin:0 0 0 auto;padding:9px 12px;font-size:12px;white-space:nowrap;}
 #peoplePanel{display:none;}
 #peoplePanel input{background:#1a1246;}
 #peoplePanel .person{display:flex;align-items:center;justify-content:space-between;gap:10px;}
@@ -169,7 +168,7 @@ main{max-width:760px;padding:8px 16px 112px;}
  #dashboard>.card:first-child{margin-top:8px;padding:21px 18px;}
  #chatSection{margin-top:8px;min-height:calc(100dvh - 105px);}
  #messages{height:calc(100dvh - 240px);min-height:250px;}
- .chatItem{min-width:0;}
+ .chatItem button{padding:8px 10px;font-size:11px;}
 }
 
 
@@ -493,19 +492,6 @@ body[data-raaz-layout="compact"] #chatsPanel .chatItem,body[data-raaz-layout="co
 .chatQuickTools.tools-open{display:flex!important;flex-wrap:wrap;overflow:visible}
 .chatQuickTools button{min-height:40px}
 
-
-/* Functional message actions, delivery/read receipts and presence */
-.msg{padding-bottom:9px}
-.msgMeta{display:flex;align-items:center;justify-content:flex-end;gap:7px;margin-top:6px;color:#e8dafa;font-size:10px}
-.msgTicks{font-size:13px;letter-spacing:-3px;padding-right:3px;color:#d7d0eb}
-.msgTicks.read{color:#36b7ff}
-.msgMenuButton{width:25px;height:24px;padding:0;margin:0 0 0 3px;border-radius:8px;background:#ffffff15;border:1px solid #ffffff25;box-shadow:none;font-size:15px;line-height:1}
-.msgActionMenu{position:absolute;z-index:30;right:8px;bottom:34px;min-width:178px;padding:7px;border:1px solid #ffffff30;border-radius:13px;background:#21134f;box-shadow:0 12px 28px #05021ecc;display:grid;gap:5px}
-.msgActionMenu button{width:100%;text-align:left;padding:9px 10px;margin:0;border-radius:9px;background:#ffffff10;box-shadow:none;font-size:12px}
-.msgActionMenu button.deleteAction{background:#8e2055}
-.msgDeleted{font-style:italic;color:#d8c9f5}
-.presenceOnline{color:#58e68b!important}.presenceOffline{color:#c9b8e8!important}
-
 </style>
 
 <style id="raaz-chatroom-fixed-final">
@@ -816,9 +802,9 @@ import {initializeApp} from "https://www.gstatic.com/firebasejs/13.4.0/firebase-
 import {getAuth,signInAnonymously,onAuthStateChanged,signOut} from "https://www.gstatic.com/firebasejs/13.4.0/firebase-auth.js";
 import {
   getFirestore,doc,getDoc,runTransaction,collection,addDoc,setDoc,
-  query,where,onSnapshot,serverTimestamp,updateDoc,arrayUnion
+  query,where,onSnapshot,serverTimestamp,updateDoc
 } from "https://www.gstatic.com/firebasejs/13.4.0/firebase-firestore.js";
-import {createClient} from "https://esm.sh/@supabase/supabase-js@2";
+import {getStorage,ref as storageRef,uploadBytes,getDownloadURL} from "https://www.gstatic.com/firebasejs/13.4.0/firebase-storage.js";
 
 const app=initializeApp({
  apiKey:"AIzaSyDq-bCp8Rtd7ixGQ9lTqwawQ4e9z64vn4c",
@@ -840,67 +826,33 @@ const RAAZ_THEME = {
 };
 const auth=getAuth(app);
 const db=getFirestore(app);
-// Supabase private media storage. Only the public publishable key is used in the browser.
-const SUPABASE_URL="https://ugagcsskxvoukoqntgzz.supabase.co";
-const SUPABASE_PUBLISHABLE_KEY="sb_publishable_6hB-_swDHk5DZcK6WeP8dA_5C0NNcaV";
-const supabase=createClient(SUPABASE_URL,SUPABASE_PUBLISHABLE_KEY,{auth:{persistSession:false,autoRefreshToken:false,detectSessionInUrl:false}});
-const mediaUrlCache=new Map();
+const storage=getStorage(app);
 const $=id=>document.getElementById(id);
 
 let currentUser=null,currentProfile=null,activeChat=null,activeOther=null;
 let messageListener=null,chatListener=null,incomingListener=null,starting=false;
-let otherPresenceListener=null,presenceHeartbeat=null;
 let callHistoryListeners=[],callHistoryRows=[],callHistoryFilter="all",callHistorySearch="";
 let activeCallId=null,activeCallRef=null,activeCallRole=null,activeCallType=null;
 let peer=null,localStream=null,remoteStream=null,callDocListener=null,candidateListener=null;
 let callBusy=false,remoteDescriptionReady=false,pendingCandidates=[],localCandidatesQueue=[];
 let micMuted=false,cameraOff=false,currentCameraFacing="user";
 
-function getRtcConfig(){
- const iceServers=[
+const RAAZ_TURN_CREDENTIALS_URL="https://ugagcsskxvoukoqntgzz.supabase.co/functions/v1/raaz-turn-credentials";
+async function getRtcConfig(){
+ const fallback=[
   {urls:["stun:stun.l.google.com:19302","stun:stun1.l.google.com:19302"]}
  ];
- // Add a TURN service configured by the app owner. Use short-lived credentials
- // from a trusted TURN provider/backend; do not publish permanent server secrets.
  try{
-  const turn=JSON.parse(localStorage.getItem("raazTurnConfig")||"null");
-  if(turn?.urls&&turn?.username&&turn?.credential){
-   iceServers.push({urls:turn.urls.split(",").map(v=>v.trim()).filter(Boolean),username:turn.username,credential:turn.credential});
-  }
- }catch(e){console.warn("TURN configuration could not be read",e);}
- return {iceServers,iceCandidatePoolSize:10};
-}
-
-// Presence: Firestore heartbeat and last-seen timestamp.
-async function setMyPresence(online){
- if(!currentUser?.uid)return;
- try{await setDoc(doc(db,"users",currentUser.uid),{online,lastSeen:serverTimestamp()},{merge:true});}
- catch(e){console.warn("Presence update failed",e);}
-}
-function startPresence(){
- if(!currentUser?.uid)return;
- if(presenceHeartbeat)clearInterval(presenceHeartbeat);
- setMyPresence(true);
- presenceHeartbeat=setInterval(()=>{if(document.visibilityState==="visible")setMyPresence(true);},30000);
-}
-function stopPresence(){
- if(presenceHeartbeat){clearInterval(presenceHeartbeat);presenceHeartbeat=null;}
- setMyPresence(false);
-}
-document.addEventListener("visibilitychange",()=>{if(!currentUser?.uid)return;if(document.visibilityState==="visible")setMyPresence(true);else setMyPresence(false);});
-window.addEventListener("pagehide",()=>{if(currentUser?.uid){try{updateDoc(doc(db,"users",currentUser.uid),{online:false,lastSeen:serverTimestamp()});}catch(e){}}});
-function formatLastSeen(value){
- const date=value?.toDate?.();if(!date)return "Last seen recently";
- return "Last seen "+date.toLocaleString([], {month:"short",day:"numeric",hour:"numeric",minute:"2-digit"});
-}
-function listenOtherPresence(uid){
- if(otherPresenceListener){otherPresenceListener();otherPresenceListener=null;}
- otherPresenceListener=onSnapshot(doc(db,"users",uid),snap=>{
-  if(!snap.exists())return;const data=snap.data();const online=data.online===true;
-  const el=$("chatPresence");if(!el)return;
-  el.textContent=online?"● Online":formatLastSeen(data.lastSeen);
-  el.classList.toggle("presenceOnline",online);el.classList.toggle("presenceOffline",!online);
- },e=>console.warn("Presence listener:",e));
+  const response=await fetch(RAAZ_TURN_CREDENTIALS_URL,{method:"GET",headers:{"Accept":"application/json"},cache:"no-store"});
+  if(!response.ok)throw new Error("TURN server response: "+response.status);
+  const data=await response.json();
+  if(!data||!Array.isArray(data.iceServers)||!data.iceServers.length)throw new Error("TURN server did not return valid iceServers");
+  return {iceServers:[...fallback,...data.iceServers],iceCandidatePoolSize:10};
+ }catch(error){
+  console.warn("RAAZ TURN credentials unavailable; using STUN fallback",error);
+  showMessage("TURN سرور سے رابطہ نہیں ہو سکا؛ کال STUN کے ذریعے کوشش کرے گی۔",true);
+  return {iceServers:fallback,iceCandidatePoolSize:10};
+ }
 }
 
 function showMessage(text,error=false){
@@ -922,7 +874,6 @@ async function loadUser(user){
  try{
   const snap=await getDoc(doc(db,"users",user.uid));
   if(snap.exists()){
-   startPresence();
    showDashboard(snap.data());
    listenChats();
    listenForIncomingCalls();
@@ -1058,63 +1009,37 @@ function openChat(chatId,otherProfile,otherUid){
  if(plusToolsButton&&quickTools){plusToolsButton.addEventListener("click",()=>{const opened=quickTools.classList.toggle("tools-open");plusToolsButton.classList.toggle("is-open",opened);plusToolsButton.setAttribute("aria-expanded",String(opened));});}
  const composer=$("chatSection").querySelector(".row");
  if(quickTools&&composer)composer.parentNode.insertBefore(quickTools,composer);
- listenOtherPresence(otherUid);
  const messagesRef=collection(db,"chats",chatId,"messages");
  messageListener=onSnapshot(messagesRef,snapshot=>{
-  const items=[];snapshot.forEach(d=>items.push({id:d.id,...d.data()}));
+  const items=[];
+  snapshot.forEach(d=>items.push({id:d.id,...d.data()}));
   items.sort((a,b)=>(a.createdAt?.toMillis?.()||0)-(b.createdAt?.toMillis?.()||0));
-  // Mark messages as delivered/read when this chat is open on this device.
-  snapshot.docChanges().forEach(change=>{
-   if(change.type!=="added"&&change.type!=="modified")return;
-   const m=change.doc.data();if(m.senderId===currentUser.uid)return;
-   const delivered=Array.isArray(m.deliveredTo)?m.deliveredTo:[];
-   const readBy=Array.isArray(m.readBy)?m.readBy:[];
-   const patch={};if(!delivered.includes(currentUser.uid))patch.deliveredTo=arrayUnion(currentUser.uid);
-   if(!readBy.includes(currentUser.uid))patch.readBy=arrayUnion(currentUser.uid);
-   if(Object.keys(patch).length)updateDoc(change.doc.ref,patch).catch(e=>console.warn("Receipt update failed",e));
-  });
   $("messages").innerHTML="";
   items.forEach(item=>{
-   if(Array.isArray(item.hiddenFor)&&item.hiddenFor.includes(currentUser.uid))return;
-   const bubble=document.createElement("div");bubble.className="msg"+(item.senderId===currentUser.uid?" mine":"");
+   const bubble=document.createElement("div");
+   bubble.className="msg"+(item.senderId===currentUser.uid?" mine":"");
    let content;
-   if(item.deletedForEveryone){content=document.createElement("span");content.className="msgDeleted";content.textContent="یہ پیغام حذف کر دیا گیا";}
-   else if(item.type==="image"&&(item.url||item.storagePath)){content=document.createElement("img");content.className="mediaImage";content.alt=item.fileName||"Shared image";content.loading="lazy";if(item.url)content.src=item.url;else loadPrivateMediaUrl(item).then(url=>{if(url&&content.isConnected)content.src=url;}).catch(e=>console.warn("Image link:",e));}
-   else if(item.type==="audio"&&(item.url||item.storagePath)){content=document.createElement("audio");content.controls=true;content.preload="metadata";if(item.url)content.src=item.url;else loadPrivateMediaUrl(item).then(url=>{if(url&&content.isConnected)content.src=url;}).catch(e=>console.warn("Audio link:",e));}
-   else if(item.type==="video"&&(item.url||item.storagePath)){content=document.createElement("video");content.controls=true;content.playsInline=true;content.preload="metadata";if(item.url)content.src=item.url;else loadPrivateMediaUrl(item).then(url=>{if(url&&content.isConnected)content.src=url;}).catch(e=>console.warn("Video link:",e));content.style.cssText="display:block;max-width:min(70vw,340px);max-height:420px;border-radius:12px";}
-   else if(item.type==="file"&&(item.url||item.storagePath)){content=document.createElement("a");content.className="mediaFileLink";if(item.url)content.href=item.url;else loadPrivateMediaUrl(item).then(url=>{if(url&&content.isConnected)content.href=url;}).catch(e=>console.warn("File link:",e));content.target="_blank";content.rel="noopener";content.textContent=item.fileName||"فائل کھولیں";}
+   if(item.type==="image"&&item.url){content=document.createElement("img");content.className="mediaImage";content.src=item.url;content.alt=item.fileName||"Shared image";content.loading="lazy";}
+   else if(item.type==="audio"&&item.url){content=document.createElement("audio");content.controls=true;content.preload="metadata";content.src=item.url;}
+   else if(item.type==="video"&&item.url){content=document.createElement("video");content.controls=true;content.playsInline=true;content.preload="metadata";content.src=item.url;content.style.cssText="display:block;max-width:min(70vw,340px);max-height:420px;border-radius:12px";}
+   else if(item.type==="file"&&item.url){content=document.createElement("a");content.className="mediaFileLink";content.href=item.url;content.target="_blank";content.rel="noopener";content.textContent=item.fileName||"فائل کھولیں";}
    else{content=document.createElement("span");content.textContent=item.text||"";}
-   const meta=document.createElement("div");meta.className="msgMeta";
-   let time="";if(item.createdAt&&typeof item.createdAt.toDate==="function")time=item.createdAt.toDate().toLocaleTimeString([], {hour:"numeric",minute:"2-digit"});
-   const timeLabel=document.createElement("span");timeLabel.textContent=time;meta.append(timeLabel);
-   if(item.senderId===currentUser.uid&&!item.deletedForEveryone){
-    const ticks=document.createElement("span");ticks.className="msgTicks";
-    const delivered=Array.isArray(item.deliveredTo)&&item.deliveredTo.includes(otherUid);
-    const read=Array.isArray(item.readBy)&&item.readBy.includes(otherUid);
-    ticks.textContent=delivered?"✓✓":"✓";if(read)ticks.classList.add("read");ticks.title=read?"Read":delivered?"Delivered":"Sent";meta.append(ticks);
+   const label=document.createElement("small");
+   let time="";
+   if(item.createdAt&&typeof item.createdAt.toDate==="function"){
+    time=item.createdAt.toDate().toLocaleTimeString([], {hour:"numeric",minute:"2-digit"});
    }
-   const menuBtn=document.createElement("button");menuBtn.type="button";menuBtn.className="msgMenuButton";menuBtn.textContent="⋯";menuBtn.title="Message options";
-   menuBtn.onclick=()=>showMessageActions(item,bubble);meta.append(menuBtn);
-   bubble.append(content,meta);$("messages").append(bubble);
+   label.textContent=(time?time+"  ·  ":"")+(item.senderId===currentUser.uid?"You":"Message");
+   bubble.append(content,label);$("messages").append(bubble);
   });
   $("messages").scrollTop=$("messages").scrollHeight;
-  snapshot.docChanges().forEach(change=>{if(change.type!=="added")return;const m=change.doc.data();if(m.senderId&&m.senderId!==currentUser.uid)notifyRAAZ("نیا پیغام",(activeOther?.name||"کسی نے")+" نے آپ کو پیغام بھیجا ہے۔","chat-"+activeChat+"-"+change.doc.id);});
- },error=>showMessage("پیغامات لوڈ نہیں ہوئے: "+(error.code==="permission-denied"?"Firestore Rules میں participants اور message receipts کی اجازت درکار ہے۔":error.message),true));
+  snapshot.docChanges().forEach(change=>{
+   if(change.type!=="added")return;
+   const m=change.doc.data();
+   if(m.senderId&&m.senderId!==currentUser.uid)notifyRAAZ("نیا پیغام",(activeOther?.name||"کسی نے")+" نے آپ کو پیغام بھیجا ہے۔","chat-"+activeChat+"-"+change.doc.id);
+  });
+ },error=>showMessage("پیغامات لوڈ نہیں ہوئے: "+(error.code==="permission-denied"?"Firestore Rules میں اس چیٹ کے participants کو messages پڑھنے کی اجازت نہیں۔":error.message),true));
  $("chatSection").scrollIntoView({behavior:"smooth"});
-}
-
-// Message deletion actions. "Delete for one" hides a sent message from the other person only.
-async function showMessageActions(item,bubble){
- const old=document.querySelector(".msgActionMenu");if(old)old.remove();
- const menu=document.createElement("div");menu.className="msgActionMenu";
- const add=(label,fn,danger=false)=>{const b=document.createElement("button");b.type="button";b.textContent=label;if(danger)b.classList.add("deleteAction");b.onclick=async()=>{menu.remove();try{await fn();}catch(e){showMessage("یہ عمل مکمل نہیں ہوا: "+e.message,true);}};menu.append(b);};
- const ref=doc(db,"chats",activeChat,"messages",item.id);
- add("Delete for me",()=>updateDoc(ref,{hiddenFor:arrayUnion(currentUser.uid)}),true);
- if(item.senderId===currentUser.uid&&!item.deletedForEveryone){
-  add("Delete for one (other user)",()=>updateDoc(ref,{hiddenFor:arrayUnion(activeOther.uid)}),true);
-  add("Delete for everyone",()=>updateDoc(ref,{deletedForEveryone:true,text:"",url:"",fileName:""}),true);
- }
- bubble.append(menu);
 }
 
 // Send message
@@ -1124,7 +1049,7 @@ async function sendMessage(){
  $("sendButton").disabled=true;
  try{
   await addDoc(collection(db,"chats",activeChat,"messages"),{
-   senderId:currentUser.uid,text,deliveredTo:[],readBy:[],hiddenFor:[],createdAt:serverTimestamp()
+   senderId:currentUser.uid,text,createdAt:serverTimestamp()
   });
   $("chatInput").value="";
  }catch(e){showMessage("Send error: "+e.message,true);}
@@ -1133,49 +1058,24 @@ async function sendMessage(){
 $("sendButton").onclick=sendMessage;
 $("chatInput").addEventListener("keydown",e=>{if(e.key==="Enter")sendMessage();});
 
-async function callRaazMediaFunction(payload){
- if(!currentUser)throw new Error("پہلے RAAZ میں لاگ اِن کریں۔");
- const firebaseToken=await currentUser.getIdToken(true);
- const response=await fetch(`${SUPABASE_URL}/functions/v1/raaz-media-upload`,{
-  method:"POST",
-  headers:{"Content-Type":"application/json","Authorization":`Bearer ${firebaseToken}`,"apikey":SUPABASE_PUBLISHABLE_KEY},
-  body:JSON.stringify(payload)
- });
- let data={};try{data=await response.json();}catch(e){}
- if(!response.ok||data.success===false)throw new Error(data.error||`Media service error (${response.status})`);
- return data;
-}
-async function loadPrivateMediaUrl(item){
- if(item.url)return item.url;
- if(!item.storagePath||!activeChat)return null;
- const cacheKey=item.storagePath;
- if(mediaUrlCache.has(cacheKey))return mediaUrlCache.get(cacheKey);
- const data=await callRaazMediaFunction({action:"download",chatId:activeChat,path:item.storagePath});
- if(!data.signedUrl)throw new Error("ڈاؤن لوڈ لنک موصول نہیں ہوا۔");
- mediaUrlCache.set(cacheKey,data.signedUrl);
- return data.signedUrl;
-}
 async function uploadChatMedia(file,kind){
  if(!file||!activeChat||!currentUser){showMessage("پہلے چیٹ کھولیں۔",true);return;}
  const maxBytes=kind==="video"?40*1024*1024:20*1024*1024;
  if(file.size>maxBytes){showMessage("یہ فائل بہت بڑی ہے۔ ویڈیو کے لیے 40MB اور دوسری فائلوں کے لیے 20MB حد ہے۔",true);return;}
- const mimeType=(file.type||"application/octet-stream").split(";")[0].trim().toLowerCase();
- const allowedTypes=["image/jpeg","image/png","image/webp","video/mp4","audio/mpeg","audio/mp4","audio/webm","audio/ogg"];
- if(!allowedTypes.includes(mimeType)){showMessage("یہ فائل ٹائپ ابھی Supabase Media Function میں اجازت یافتہ نہیں ہے۔ JPEG, PNG, WebP, MP4 یا معاون آڈیو فائل استعمال کریں۔",true);return;}
  try{
-  showMessage("فائل Supabase پر اپ لوڈ ہو رہی ہے…");
-  const safeName=(file.name||("voice-"+Date.now())).replace(/[^a-zA-Z0-9._-]/g,"_").slice(0,120);
-  const authData=await callRaazMediaFunction({action:"upload",chatId:activeChat,fileName:safeName,contentType:mimeType});
-  if(!authData.path||!authData.token)throw new Error("اپ لوڈ کی اجازت کا جواب نامکمل ہے۔");
-  const {error:uploadError}=await supabase.storage.from("raaz-media").uploadToSignedUrl(authData.path,authData.token,file,{contentType:mimeType,upsert:false});
-  if(uploadError)throw uploadError;
+  showMessage("فائل اپ لوڈ ہو رہی ہے…");
+  const safeName=(file.name||("voice-"+Date.now())).replace(/[^a-zA-Z0-9._-]/g,"_");
+  const path=`chatMedia/${activeChat}/${currentUser.uid}/${Date.now()}_${safeName}`;
+  const target=storageRef(storage,path);
+  await uploadBytes(target,file,{contentType:file.type||"application/octet-stream"});
+  const url=await getDownloadURL(target);
   await addDoc(collection(db,"chats",activeChat,"messages"),{
-   senderId:currentUser.uid,type:kind,storagePath:authData.path,fileName:file.name||safeName,mimeType,size:file.size,deliveredTo:[],readBy:[],hiddenFor:[],createdAt:serverTimestamp()
+   senderId:currentUser.uid,type:kind,url,fileName:file.name||safeName,mimeType:file.type||"application/octet-stream",size:file.size,createdAt:serverTimestamp()
   });
-  showMessage(kind==="image"?"تصویر بھیج دی گئی۔":kind==="audio"?"وائس میسج بھیج دیا گیا۔":kind==="video"?"ویڈیو بھیج دی گئی۔":"فائل بھیج دی گئی۔");
+  showMessage(kind==="image"?"تصویر بھیج دی گئی۔":kind==="audio"?"وائس میسج بھیج دیا گیا۔":"فائل بھیج دی گئی۔");
  }catch(e){
-  console.error("RAAZ Supabase media upload failed",e);
-  showMessage("فائل نہیں بھیجی جا سکی: "+(e.message||"نامعلوم خرابی"),true);
+  console.error("RAAZ media upload failed",e);
+  showMessage("فائل نہیں بھیجی جا سکی: "+(e.code==="storage/unauthorized"?"Firebase Storage Rules اپ لوڈ کی اجازت نہیں دے رہے۔":e.message),true);
  }
 }
 const mediaFileInput=$("mediaFileInput"),videoFileInput=$("videoFileInput"),documentFileInput=$("documentFileInput");
@@ -1206,7 +1106,6 @@ async function toggleVoiceRecording(button){
 
 function closeChatView(fromPopState=false){
  if(messageListener){messageListener();messageListener=null;}
- if(otherPresenceListener){otherPresenceListener();otherPresenceListener=null;}
  activeChat=null;activeOther=null;
  document.body.classList.remove("raaz-chat-open");
  $("chatSection").classList.add("hidden");
@@ -1266,13 +1165,10 @@ function listenChats(){
     if(!userSnap.exists())continue;
     const profile=userSnap.data();
     const item=document.createElement("div");item.className="chatItem";item.dataset.initial=(profile.name||"R").trim().charAt(0).toUpperCase();
-    item.setAttribute("role","button");item.setAttribute("tabindex","0");
-    item.setAttribute("aria-label",`Open chat with ${profile.name||profile.username||"user"}`);
     const title=document.createElement("strong");title.textContent=profile.name+" (@"+profile.username+")";
-    // The entire chat card opens the conversation; there is no separate Open Chat button.
-    item.addEventListener("click",()=>startChat(otherUid,profile));
-    item.addEventListener("keydown",event=>{if(event.key==="Enter"||event.key===" "){event.preventDefault();startChat(otherUid,profile);}});
-    item.append(title);$("chatList").append(item);
+    const button=document.createElement("button");button.textContent="Open Chat";
+    button.onclick=()=>startChat(otherUid,profile);
+    item.append(title,button);$("chatList").append(item);
    }catch(e){console.error(e);}
   }
  },error=>showMessage("Chat list error: "+error.message,true));
@@ -1428,8 +1324,9 @@ async function getMedia(type){
   video:type==="video"?{facingMode:{ideal:"user"},width:{ideal:1280},height:{ideal:720},frameRate:{ideal:30,max:30}}:false
  });
 }
-function makePeer(){
- peer=new RTCPeerConnection(getRtcConfig());
+async function makePeer(){
+ const rtcConfig=await getRtcConfig();
+ peer=new RTCPeerConnection(rtcConfig);
  remoteStream=new MediaStream();
  $("remoteVideo").srcObject=remoteStream;
  $("remoteAudio").srcObject=remoteStream;
@@ -1513,7 +1410,7 @@ async function startCall(type){
   $("activeCallTitle").textContent=(type==="video"?"Video":"Audio")+" call with "+activeOther.name;
   $("activeCallPanel").classList.remove("hidden");
   setCallStatus("Preparing call…");
-  makePeer();
+  await makePeer();
   const offer=await peer.createOffer();
   await peer.setLocalDescription(offer);
   // Publish offer with the call document so Rules do not need a later offer update.
@@ -1639,7 +1536,7 @@ async function acceptCall(){
   $("incomingCallPanel").classList.add("hidden");
   $("activeCallPanel").classList.remove("hidden");
   setCallStatus("Joining call…");
-  makePeer();
+  await makePeer();
   await peer.setRemoteDescription(new RTCSessionDescription(data.offer));
   remoteDescriptionReady=true;await flushPendingCandidates();
   listenRemoteCandidates(activeCallRef,"callerCandidates");
@@ -1865,7 +1762,7 @@ function setDashboardTab(tab){
    <section class="settingsGroup"><h3>🌐 Language / زبان / اللغة</h3><div class="settingsLanguage"><span class="small">App language</span><select id="languageSelect" aria-label="App language"><option value="ur">اردو</option><option value="en">English</option><option value="ar">العربية</option></select></div><p class="small">زبان تبدیل کرنے سے دستیاب ایپ کے مینو اور بنیادی بٹن تبدیل ہوں گے۔</p></section>
    <section class="settingsGroup"><h3>🎨 Theme & Colors</h3><p class="small">اپنی پسند کا رنگ منتخب کریں۔ ایپ کا لے آؤٹ تبدیل نہیں ہوگا۔</p><div class="themeChoices"><button class="themeChoice" data-theme="purple" aria-label="Purple theme">🟣 Purple</button><button class="themeChoice" data-theme="blue" aria-label="Blue theme">🔵 Blue</button><button class="themeChoice" data-theme="pink" aria-label="Pink theme">💗 Pink</button></div><p class="small" id="themeStatus">موجودہ تھیم: ${savedTheme}</p></section>
    <section class="settingsGroup"><h3>🔔 Notifications</h3><p class="small">پیغام اور آنے والی کال کے نوٹیفکیشن کے لیے اجازت فعال کریں۔ ایپ بند ہونے پر نوٹیفکیشن کے لیے Firebase Push کنفیگریشن بھی درکار ہے۔</p><button class="secondary" id="enableNotifications">🔔 نوٹیفکیشن آن کریں</button><p id="notificationStatus" class="small">Status: ${("Notification" in window)?Notification.permission:"Not supported"}</p></section>
-   <section class="settingsGroup"><h3>🌐 Video Call Network (TURN)</h3><p class="small">اپنے TURN فراہم کنندہ کی تفصیلات یہاں درج کریں۔ مستقل پاس ورڈ کے بجائے عارضی credentials استعمال کریں۔</p><label class="settingsLabel" for="turnUrls">TURN URL(s) — مثال: turns:server.example:5349</label><input id="turnUrls" placeholder="turn:your-server:3478, turns:your-server:5349" value="${escapeHTML((()=>{try{return JSON.parse(localStorage.getItem("raazTurnConfig")||"{}").urls||""}catch(_){return ""}})())}"><label class="settingsLabel" for="turnUsername">TURN username</label><input id="turnUsername" autocomplete="off" placeholder="TURN username" value="${escapeHTML((()=>{try{return JSON.parse(localStorage.getItem("raazTurnConfig")||"{}").username||""}catch(_){return ""}})())}"><label class="settingsLabel" for="turnCredential">TURN credential</label><input id="turnCredential" type="password" autocomplete="new-password" placeholder="TURN credential"><button class="secondary" id="saveTurnConfig">TURN سیٹنگ محفوظ کریں</button><p id="turnStatus" class="small">TURN سیٹنگ تبدیل کرنے کے بعد نئی کال شروع کریں۔</p></section>
+   <section class="settingsGroup"><h3>🌐 Video Call Network</h3><p class="small">RAAZ کالز کے لیے TURN سرور کی سیٹنگ خودکار طور پر محفوظ سرور سے حاصل کرے گا۔ آپ کو username یا password ایپ میں درج کرنے کی ضرورت نہیں۔</p><p class="small" id="turnStatus">TURN credentials کال شروع ہوتے وقت حاصل ہوں گے۔</p></section>
    <section class="settingsGroup"><h3>🔒 Privacy</h3><div class="privacyRow"><span>Sign-in mode</span><strong>Demo account</strong></div><div class="privacyRow"><span>Chat access</span><strong>Participants only</strong></div><p class="small">اپنی لاگ اِن معلومات کسی کے ساتھ شیئر نہ کریں۔ پرائیویسی کا اطلاق آپ کے Firebase قواعد پر بھی منحصر ہے۔</p></section>
    <section class="settingsGroup"><h3>📱 Account</h3><p class="small">ڈیمو اکاؤنٹ ری سیٹ کرنے سے نیا ڈیمو پروفائل شروع ہوگا۔ موجودہ محفوظ ڈیٹا خودکار طور پر حذف نہیں ہوگا۔</p><button class="danger" id="settingsReset">Reset Demo Account</button></section>
    <p class="small settingsFooter">RAAZ by Malik · Private Messaging</p>`;
@@ -1883,12 +1780,7 @@ function setDashboardTab(tab){
    try{const permission=await Notification.requestPermission();status.textContent="Status: "+permission;if(permission==="granted")notifyRAAZ("RAAZ Notifications","نوٹیفکیشن فعال ہو گئے ہیں۔","raaz-notification-test");}
    catch(e){status.textContent="Notification permission unavailable.";}
   };
-  $("saveTurnConfig").onclick=()=>{
-   const urls=$("turnUrls").value.trim(),username=$("turnUsername").value.trim(),credential=$("turnCredential").value;
-   if(!urls||!username||!credential){$("turnStatus").textContent="TURN URL، username اور credential تینوں درج کریں۔";return;}
-   localStorage.setItem("raazTurnConfig",JSON.stringify({urls,username,credential}));
-   $("turnCredential").value="";$("turnStatus").textContent="TURN تفصیلات اس ڈیوائس پر محفوظ ہو گئیں۔ اب نئی کال سے ٹیسٹ کریں۔";
-  };
+
   $("settingsReset").onclick=()=>$ ("logoutButton").click();
  }
  document.querySelectorAll("#bottomNav button").forEach(b=>b.classList.toggle("active",b.dataset.tab===tab));
