@@ -230,7 +230,7 @@ main{max-width:760px;padding:8px 16px 112px;}
 .settingsLanguage{display:flex;align-items:center;justify-content:space-between;gap:12px}.settingsLanguage select{max-width:180px;padding:11px;border-radius:12px;color:#fff;background:#160d42;border:1px solid #8b5cf688}
 
 
-.toolsHead{display:flex;align-items:flex-start;justify-content:space-between;gap:12px}.toolsHead h2{margin-bottom:4px}.toolsGroup{margin:18px 0;padding-top:14px;border-top:1px solid #ffffff20}.toolsGroup h3{font-size:15px;margin:0 0 10px;color:#eadbff}.toolsGrid{display:grid;grid-template-columns:repeat(auto-fit,minmax(125px,1fr));gap:8px}.toolsGrid button{min-height:44px;padding:9px 8px;font-size:12px;white-space:normal;background:linear-gradient(120deg,#39216f,#542a83);border:1px solid #ffffff20;box-shadow:none}.chatQuickTools{display:flex;gap:8px;overflow-x:auto;padding:8px 14px 12px;background:#1a1242}.chatQuickTools button{flex:0 0 40px;width:40px;height:38px;padding:0;border-radius:12px;background:#39256f;border:1px solid #ffffff22;box-shadow:none;font-size:17px}
+.toolsHead{display:flex;align-items:flex-start;justify-content:space-between;gap:12px}.toolsHead h2{margin-bottom:4px}.toolsGroup{margin:18px 0;padding-top:14px;border-top:1px solid #ffffff20}.toolsGroup h3{font-size:15px;margin:0 0 10px;color:#eadbff}.toolsGrid{display:grid;grid-template-columns:repeat(auto-fit,minmax(125px,1fr));gap:8px}.toolsGrid button{min-height:44px;padding:9px 8px;font-size:12px;white-space:normal;background:linear-gradient(120deg,#39216f,#542a83);border:1px solid #ffffff20;box-shadow:none}.chatQuickTools{display:none;gap:8px;overflow-x:auto;padding:8px 14px 12px;background:#1a1242}.chatQuickTools button{flex:0 0 40px;width:40px;height:38px;padding:0;border-radius:12px;background:#39256f;border:1px solid #ffffff22;box-shadow:none;font-size:17px}
 
 
 /* RAAZ organized feature directory + complete theme palettes */
@@ -263,6 +263,9 @@ body{overflow-x:hidden;}
 #chatSection .chatTop{flex:0 0 auto;}
 #messages{flex:1 1 auto;height:auto!important;min-height:0!important;max-height:none;overflow-y:auto;overscroll-behavior:contain; -webkit-overflow-scrolling:touch;}
 #chatSection .chatQuickTools{order:2;flex:0 0 auto;min-height:54px;overflow-x:auto;overflow-y:hidden;overscroll-behavior-x:contain;}
+#chatSection .chatQuickTools.tools-open{display:flex;}
+#plusToolsButton{width:46px;height:46px;flex:0 0 46px;padding:0;border-radius:50%;font-size:27px;line-height:1;background:linear-gradient(135deg,#5930b9,#8b35d9);border:1px solid #ffffff35;}
+#plusToolsButton.is-open{transform:rotate(45deg);background:linear-gradient(135deg,#8b35d9,#c52de4);}
 #chatSection .row{order:3;flex:0 0 auto;}
 #chatSection .chatQuickTools button{flex:0 0 42px;width:42px;height:40px;}
 body.raaz-chat-open{overflow:hidden;height:100dvh;}
@@ -273,6 +276,13 @@ body.raaz-chat-open #chatSection{width:100%;max-width:760px;}
 /* Feature directory is a secondary catalogue; day-to-day actions stay in their natural places. */
 #raazToolsPanel{max-height:calc(100dvh - 110px);overflow-y:auto;overscroll-behavior:contain;}
 
+
+#photoCapturePanel{position:fixed;inset:0;z-index:1200;background:#09051df2;display:flex;align-items:center;justify-content:center;padding:16px}
+.photoCaptureBox{width:100%;max-width:480px;background:linear-gradient(145deg,#34206f,#1b1245);border:1px solid #ffffff25;border-radius:22px;padding:16px;text-align:center}
+#photoLivePreview{width:100%;max-height:62vh;object-fit:contain;background:#08051b;border-radius:14px}
+.photoCaptureActions{display:flex;gap:8px;justify-content:center;flex-wrap:wrap;margin-top:12px}
+.audioRouteTools{display:flex;gap:7px;flex-wrap:wrap;justify-content:center;margin:10px 0}
+.audioRouteTools button{font-size:12px;padding:9px 11px}
 </style>
 </head>
 <body>
@@ -364,6 +374,7 @@ body.raaz-chat-open #chatSection{width:100%;max-width:760px;}
   </div>
   <div id="messages" aria-live="polite" aria-label="Chat messages"></div>
   <div class="row">
+    <button id="plusToolsButton" class="secondary" type="button" aria-label="مزید آپشنز" aria-expanded="false" title="مزید آپشنز">＋</button>
     <button id="emojiButton" class="secondary" type="button" aria-label="Insert emoji">☺</button>
     <input id="chatInput" maxlength="3000" placeholder="Type a message…" aria-label="Type a message">
     <button id="sendButton" aria-label="Send message">➤</button>
@@ -409,15 +420,27 @@ body.raaz-chat-open #chatSection{width:100%;max-width:760px;}
       </div>
       <label class="beautyControl" for="beautyLevel">✨ Natural soft beauty <input id="beautyLevel" type="range" min="0" max="5" value="2" step="1"><span class="beautyValue" id="beautyValue">2/5</span></label>
     </div>
+    <div class="audioRouteTools" aria-label="Audio output selection">
+      <button type="button" id="earpieceRouteButton" class="secondary">📱 فون ایئرپیس</button>
+      <button type="button" id="speakerRouteButton" class="secondary">🔊 اسپیکر</button>
+      <button type="button" id="handsfreeRouteButton" class="secondary">🎧 ہینڈز فری</button>
+    </div>
+    <p class="small" id="audioRouteStatus">آواز کا آؤٹ پٹ منتخب کریں</p>
     <div class="callActions">
       <button id="muteButton" class="secondary">🎙 Mute</button>
       <button id="cameraButton" class="secondary">▣ Camera Off</button>
-      <button id="speakerButton" class="secondary">🔊 Speaker</button>
+      <button id="speakerButton" class="secondary">🔈 اسپیکر بند</button>
       <button id="endCallButton" class="danger">☎ End Call</button>
     </div>
   </div>
 </div>
 
+<div id="photoCapturePanel" class="hidden" role="dialog" aria-modal="true" aria-label="Take a photo">
+ <div class="photoCaptureBox"><h2>📷 RAAZ Camera</h2><video id="photoLivePreview" autoplay playsinline muted></video>
+  <div class="photoCaptureActions"><button id="takePhotoButton" type="button">📸 تصویر بنائیں</button><button id="retakePhotoButton" type="button" class="secondary hidden">دوبارہ لیں</button><button id="savePhotoButton" type="button" class="hidden">⬇️ محفوظ کریں</button><button id="closePhotoCamera" type="button" class="danger">بند کریں</button></div>
+  <canvas id="photoCaptureCanvas" class="hidden"></canvas><p class="small" id="photoCaptureHint">کیمرے کی اجازت دیں، پھر تصویر بنائیں۔</p>
+ </div>
+</div>
 <script type="module">
 import {initializeApp} from "https://www.gstatic.com/firebasejs/13.4.0/firebase-app.js";
 import {getAuth,signInAnonymously,onAuthStateChanged,signOut} from "https://www.gstatic.com/firebasejs/13.4.0/firebase-auth.js";
@@ -592,6 +615,8 @@ function openChat(chatId,otherProfile,otherUid){
  $("chatAvatar").textContent=(otherProfile.name||"R").charAt(0).toUpperCase();
  $("messages").innerHTML="";
  const quickTools=$("chatSection").querySelector(".chatQuickTools");
+ const plusToolsButton=$("plusToolsButton");
+ if(plusToolsButton&&quickTools){plusToolsButton.addEventListener("click",()=>{const opened=quickTools.classList.toggle("tools-open");plusToolsButton.classList.toggle("is-open",opened);plusToolsButton.setAttribute("aria-expanded",String(opened));});}
  const composer=$("chatSection").querySelector(".row");
  if(quickTools&&composer)composer.parentNode.insertBefore(quickTools,composer);
  const messagesRef=collection(db,"chats",chatId,"messages");
@@ -810,6 +835,7 @@ function makePeer(){
    if(!remoteStream.getTracks().some(t=>t.id===track.id))remoteStream.addTrack(track);
   });
   $("remoteVideo").srcObject=remoteStream;
+  $("remoteVideo").muted=true;
   $("remoteAudio").srcObject=remoteStream;
  };
  peer.onconnectionstatechange=()=>{
@@ -1055,13 +1081,63 @@ $("cameraButton").onclick=()=>{
  $("cameraButton").textContent=cameraOff?"Turn Camera On":"Turn Camera Off";
 };
 
-let speakerEnabled=true;
-$("speakerButton").onclick=()=>{
- speakerEnabled=!speakerEnabled;
- $("remoteAudio").muted=!speakerEnabled;
- $("remoteVideo").muted=!speakerEnabled;
- $("speakerButton").textContent=speakerEnabled?"🔊 Speaker":"🔇 Speaker Off";
+let speakerEnabled=false;
+let selectedAudioRoute="default";
+async function setAudioOutput(route){
+ const audio=$("remoteAudio");
+ if(!audio)return;
+ try{
+  if(route==="speaker"){
+   speakerEnabled=true; audio.muted=false;
+   if(typeof audio.setSinkId==="function") await audio.setSinkId("default");
+   $("audioRouteStatus").textContent="اسپیکر منتخب ہے";
+  }else if(route==="earpiece"){
+   speakerEnabled=true; audio.muted=false;
+   if(typeof audio.setSinkId==="function"){
+    const devices=await navigator.mediaDevices.enumerateDevices();
+    const earpiece=devices.find(d=>d.kind==="audiooutput"&&/earpiece|phone/i.test(d.label));
+    if(earpiece) await audio.setSinkId(earpiece.deviceId);
+    else {await audio.setSinkId("default");$("audioRouteStatus").textContent="اس براؤزر میں فون ایئرپیس الگ منتخب نہیں ہو سکتا؛ فون کی آڈیو سیٹنگ استعمال کریں۔";}
+   }else $("audioRouteStatus").textContent="فون ایئرپیس کی علیحدہ روٹنگ اس براؤزر میں دستیاب نہیں؛ فون کی آڈیو سیٹنگ استعمال کریں۔";
+  }else if(route==="handsfree"){
+   speakerEnabled=true; audio.muted=false;
+   if(typeof audio.setSinkId==="function"){
+    const devices=await navigator.mediaDevices.enumerateDevices();
+    const handsfree=devices.find(d=>d.kind==="audiooutput"&&/bluetooth|headset|headphone/i.test(d.label));
+    if(handsfree) await audio.setSinkId(handsfree.deviceId);
+    else {await audio.setSinkId("default");$("audioRouteStatus").textContent="ہینڈز فری فون کے Bluetooth/Headset مینو سے منتخب کریں؛ کوئی الگ آؤٹ پٹ نظر نہیں آیا۔";}
+   }else $("audioRouteStatus").textContent="ہینڈز فری فون کے Bluetooth/Headset مینو سے منتخب کریں۔";
+  }
+  selectedAudioRoute=route;
+  $("speakerButton").textContent=speakerEnabled?"🔊 اسپیکر آن":"🔈 اسپیکر بند";
+ }catch(e){$("audioRouteStatus").textContent="آڈیو آؤٹ پٹ تبدیل نہیں ہو سکا؛ فون کی آڈیو سیٹنگ استعمال کریں۔";}
+}
+$("speakerButton").onclick=()=>setAudioOutput(speakerEnabled?"earpiece":"speaker");
+$("earpieceRouteButton").onclick=()=>setAudioOutput("earpiece");
+$("speakerRouteButton").onclick=()=>setAudioOutput("speaker");
+$("handsfreeRouteButton").onclick=()=>setAudioOutput("handsfree");
+
+// In-app camera: take a still photo and save it to the device.
+let photoStream=null, photoDataUrl="";
+async function openPhotoCamera(){
+ try{
+  if(!navigator.mediaDevices?.getUserMedia)throw new Error("اس براؤزر میں کیمرہ دستیاب نہیں۔");
+  photoStream=await navigator.mediaDevices.getUserMedia({video:{facingMode:{ideal:"environment"},width:{ideal:1920},height:{ideal:1080}},audio:false});
+  $("photoLivePreview").srcObject=photoStream; $("photoCapturePanel").classList.remove("hidden");
+  $("takePhotoButton").classList.remove("hidden");$("savePhotoButton").classList.add("hidden");$("retakePhotoButton").classList.add("hidden");
+  $("photoCaptureHint").textContent="تصویر لینے کے لیے بٹن دبائیں۔";
+ }catch(e){showMessage("کیمرہ نہیں کھل سکا: "+(e.message||e),true);closePhotoCamera();}
+}
+function closePhotoCamera(){if(photoStream){photoStream.getTracks().forEach(t=>t.stop());photoStream=null;}$("photoLivePreview").srcObject=null;$("photoCapturePanel").classList.add("hidden");}
+$("takePhotoButton").onclick=()=>{
+ const v=$("photoLivePreview"),c=$("photoCaptureCanvas");if(!v.videoWidth)return;
+ c.width=v.videoWidth;c.height=v.videoHeight;c.getContext("2d").drawImage(v,0,0,c.width,c.height);
+ photoDataUrl=c.toDataURL("image/jpeg",.92);$("takePhotoButton").classList.add("hidden");$("savePhotoButton").classList.remove("hidden");$("retakePhotoButton").classList.remove("hidden");$("photoCaptureHint").textContent="تصویر بن گئی ہے؛ محفوظ کریں دبائیں۔";
 };
+$("retakePhotoButton").onclick=()=>{$("takePhotoButton").classList.remove("hidden");$("savePhotoButton").classList.add("hidden");$("retakePhotoButton").classList.add("hidden");photoDataUrl="";};
+$("savePhotoButton").onclick=()=>{if(!photoDataUrl)return;const a=document.createElement("a");a.href=photoDataUrl;a.download="RAAZ-photo-"+Date.now()+".jpg";a.click();$("photoCaptureHint").textContent="تصویر ڈاؤن لوڈ کے ذریعے محفوظ کی جا رہی ہے۔";};
+$("closePhotoCamera").onclick=closePhotoCamera;
+
 $("emojiButton").onclick=()=>{
  const field=$("chatInput"),emojis=["😀","😃","😄","😁","😆","😅","😂","🤣","😊","😍","🥰","😘","😉","😭","😢","😡","😎","🤔","🙄","😴","🤗","🤝","🙏","👏","👍","👎","❤️","🧡","💛","💚","💙","💜","🖤","🤍","💔","💕","💯","🔥","✨","🎉","🌹","🌸","☀️","🌙","⭐","⚽","🎵","🍕","☕"];
  const picker=document.getElementById("raazEmojiPicker");
@@ -1191,7 +1267,7 @@ try{applyLanguage(localStorage.getItem("raazLanguage")||"ur");}catch(_){}
 const allToolsPanel=document.getElementById("raazToolsPanel");
 if(document.getElementById("openAllFeatures")){document.getElementById("openAllFeatures").onclick=()=>{allToolsPanel.classList.remove("hidden");allToolsPanel.scrollIntoView({behavior:"smooth",block:"start"});};}
 if(document.getElementById("closeAllFeatures")){document.getElementById("closeAllFeatures").onclick=()=>allToolsPanel.classList.add("hidden");}
-document.addEventListener("click",e=>{const btn=e.target.closest("[data-raaz-feature]");if(!btn)return;const feature=btn.dataset.raazFeature;showMessage("“"+feature+"” کا بٹن شامل ہے۔ اس کا Firebase کنکشن اگلے مرحلے میں مکمل ہوگا۔");});
+document.addEventListener("click",e=>{const btn=e.target.closest("[data-raaz-feature]");if(!btn)return;const feature=btn.dataset.raazFeature;if(feature==="کیمرہ"){openPhotoCamera();return;}showMessage("“"+feature+"” کا بٹن شامل ہے۔ اس کا Firebase کنکشن اگلے مرحلے میں مکمل ہوگا۔");});
 
 
 
