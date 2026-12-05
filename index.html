@@ -131,9 +131,9 @@ main{max-width:760px;padding:8px 16px 112px;}
 #chatSection{display:block;position:relative;isolation:isolate;max-width:760px;margin:10px auto 0;padding:0;min-height:calc(100dvh - 24px);height:calc(100dvh - 24px);overflow:hidden;border-radius:27px;border:1px solid #a56aff55;background:#100a35;box-shadow:0 20px 55px #05021e99;}
 #chatSection .chatTop{position:relative;z-index:2;display:flex;align-items:center;gap:11px;min-height:82px;padding:13px 15px;background:linear-gradient(105deg,#30106e 0%,#211064 58%,#39105e 100%);border-bottom:1px solid #b78aff35;box-shadow:0 8px 24px #07031f55;}
 #closeChat{width:40px!important;height:40px;flex:0 0 40px;padding:0;border-radius:50%;font-size:25px;line-height:1;background:#ffffff13;border:1px solid #ffffff20;}
-#chatAvatar{position:relative;width:48px;height:48px;flex:0 0 48px;border-radius:50%;display:grid;place-items:center;background:linear-gradient(135deg,#b36bff,#ed48b5);border:2px solid #ffffff9c;box-shadow:0 0 0 3px #9b5cff30;font-size:19px;font-weight:900;}
+#chatAvatar{cursor:pointer;position:relative;width:48px;height:48px;flex:0 0 48px;border-radius:50%;display:grid;place-items:center;background:linear-gradient(135deg,#b36bff,#ed48b5);border:2px solid #ffffff9c;box-shadow:0 0 0 3px #9b5cff30;font-size:19px;font-weight:900;}
 #chatAvatar:after{content:"";position:absolute;width:11px;height:11px;right:-1px;bottom:0;border-radius:50%;background:#38e77b;border:2px solid #211064;}
-#chatTitle{margin:0;color:#fff;font-size:16px;font-weight:800;line-height:1.3;overflow-wrap:anywhere;}
+#chatTitle{cursor:pointer;margin:0;color:#fff;font-size:16px;font-weight:800;line-height:1.3;overflow-wrap:anywhere;}
 .chatTop .small{margin:4px 0 0;color:#cbb7ff;font-size:11px;}
 .chatInfo{flex:1;min-width:0;}
 .callButtons{display:flex;gap:7px;align-items:center;}
@@ -273,6 +273,16 @@ body.chat-open>header{display:none;}body.chat-open main{max-width:none;margin:0;
  #sendButton{width:44px;height:44px;flex-basis:44px;}
 }
 
+
+/* Profile screens and Android back navigation additions */
+.profileScreen{max-width:620px;margin:12px auto;padding:22px;border-radius:24px;background:linear-gradient(145deg,#28195b,#160f39);border:1px solid #a56aff55;box-shadow:0 18px 45px #08051d80}
+.profileHero{text-align:center;padding:18px 10px 22px;background:linear-gradient(120deg,#5331e9,#6924ed 56%,#c52bd4);border-radius:20px;margin-bottom:18px}
+.profilePhoto{width:92px;height:92px;margin:0 auto 12px;border-radius:50%;display:grid;place-items:center;background:linear-gradient(135deg,#b36bff,#ed48b5);border:3px solid #ffffffaa;font-size:36px;font-weight:900}
+.profileActions{display:flex;gap:8px;flex-wrap:wrap;justify-content:center;margin-top:14px}
+.profileActions button{flex:1;min-width:110px}
+.profileField{margin:12px 0}.profileField label{display:block;color:#c8bce8;font-size:12px;margin:0 0 5px}
+.profileBack{margin-bottom:14px}
+
 </style>
 </head>
 <body>
@@ -298,7 +308,7 @@ body.chat-open>header{display:none;}body.chat-open main{max-width:none;margin:0;
     <h2>Welcome Back!</h2>
     <div id="dashName"></div>
     <p id="dashUsername" class="small">Stay connected with friends</p>
-    <button class="secondary" id="logoutButton">Reset Demo Account</button>
+    <div class="profileActions"><button class="secondary" id="openMyProfile">👤 My Profile</button><button class="secondary" id="logoutButton">Reset Demo Account</button></div>
   </section>
 
   <section id="chatsPanel" class="card">
@@ -324,6 +334,22 @@ body.chat-open>header{display:none;}body.chat-open main{max-width:none;margin:0;
     <button data-tab="videos"><span>▣</span>Videos</button>
     <button data-tab="settings"><span>⚙</span>Settings</button>
   </nav>
+</section>
+
+<section id="myProfileScreen" class="profileScreen hidden" aria-label="My Profile">
+ <button class="secondary profileBack" id="myProfileBack">‹ Back</button>
+ <div class="profileHero"><div class="profilePhoto" id="myProfileAvatar">R</div><h2 id="myProfileName">My Profile</h2><p id="myProfileUsername" class="small">@username</p></div>
+ <div class="profileField"><label for="profileEditName">Display name</label><input id="profileEditName" maxlength="40" placeholder="Your name"></div>
+ <div class="profileField"><label for="profileEditBio">About / Bio</label><input id="profileEditBio" maxlength="160" placeholder="Tell people about yourself"></div>
+ <div class="profileActions"><button id="saveMyProfile">Save Profile</button><button class="secondary" id="myProfileClose">Close</button></div>
+ <p id="myProfileStatus" class="small"></p>
+</section>
+
+<section id="otherProfileScreen" class="profileScreen hidden" aria-label="Contact Profile">
+ <button class="secondary profileBack" id="otherProfileBack">‹ Back</button>
+ <div class="profileHero"><div class="profilePhoto" id="otherProfileAvatar">R</div><h2 id="otherProfileName">Contact</h2><p id="otherProfileUsername" class="small">@username</p></div>
+ <p id="otherProfileBio" class="small" style="text-align:center">RAAZ user</p>
+ <div class="profileActions"><button id="otherProfileMessage">Message</button><button class="secondary" id="otherProfileAudio">Audio Call</button><button class="secondary" id="otherProfileVideo">Video Call</button></div>
 </section>
 <div id="message"></div>
 
@@ -422,6 +448,7 @@ let activeCallId=null,activeCallRef=null,activeCallRole=null,activeCallType=null
 let peer=null,localStream=null,remoteStream=null,callDocListener=null,candidateListener=null;
 let callBusy=false,remoteDescriptionReady=false,pendingCandidates=[],localCandidatesQueue=[];
 let micMuted=false,cameraOff=false;
+let profileReturnView="dashboard";let viewedProfile=null;let chatHistoryState=false;
 
 const rtcConfig={
   iceServers:[
@@ -434,6 +461,44 @@ function showMessage(text,error=false){
  $("message").textContent=text;
  $("message").style.color=error?"#ff9292":"#55e5d0";
 }
+function openMyProfile(){
+ profileReturnView="dashboard";
+ $("dashboard").classList.add("hidden");$("chatSection").classList.add("hidden");$("otherProfileScreen").classList.add("hidden");
+ const bio=currentProfile?.bio||"";
+ $("myProfileName").textContent=currentProfile?.name||"My Profile";
+ $("myProfileUsername").textContent="@"+(currentProfile?.username||"");
+ $("myProfileAvatar").textContent=(currentProfile?.name||"R").trim().charAt(0).toUpperCase();
+ $("profileEditName").value=currentProfile?.name||"";$("profileEditBio").value=bio;
+ $("myProfileStatus").textContent="";$("myProfileScreen").classList.remove("hidden");
+}
+function closeProfileScreens(){
+ $("myProfileScreen").classList.add("hidden");$("otherProfileScreen").classList.add("hidden");
+ if(profileReturnView==="chat"&&activeChat){$("chatSection").classList.remove("hidden");}
+ else{$("dashboard").classList.remove("hidden");}
+}
+function openOtherProfile(profile,uid){
+ if(!profile)return;viewedProfile={...profile,uid};profileReturnView=activeChat?"chat":"dashboard";
+ $("dashboard").classList.add("hidden");$("chatSection").classList.add("hidden");$("myProfileScreen").classList.add("hidden");
+ $("otherProfileAvatar").textContent=(profile.name||"R").trim().charAt(0).toUpperCase();
+ $("otherProfileName").textContent=profile.name||"RAAZ User";
+ $("otherProfileUsername").textContent="@"+(profile.username||"");
+ $("otherProfileBio").textContent=profile.bio||"RAAZ user · Private messaging";
+ $("otherProfileScreen").classList.remove("hidden");
+}
+$("openMyProfile").onclick=openMyProfile;
+$("myProfileBack").onclick=closeProfileScreens;$("myProfileClose").onclick=closeProfileScreens;
+$("otherProfileBack").onclick=closeProfileScreens;
+$("saveMyProfile").onclick=async()=>{
+ const name=$("profileEditName").value.trim(),bio=$("profileEditBio").value.trim();
+ if(name.length<2){$("myProfileStatus").textContent="نام کم از کم 2 حروف کا ہونا چاہیے۔";return;}
+ try{await updateDoc(doc(db,"users",currentUser.uid),{name,bio});currentProfile={...currentProfile,name,bio};
+ $("dashName").textContent=name;$("myProfileName").textContent=name;$("myProfileAvatar").textContent=name.charAt(0).toUpperCase();$("myProfileStatus").textContent="پروفائل محفوظ ہو گیا۔";
+ }catch(e){$("myProfileStatus").textContent="Save error: "+e.message;}
+};
+$("otherProfileMessage").onclick=()=>{if(!viewedProfile)return;const p=viewedProfile;startChat(p.uid,p);};
+$("otherProfileAudio").onclick=()=>{if(viewedProfile){const p=viewedProfile;startChat(p.uid,p).then(()=>setTimeout(()=>$ ("audioCallButton").click(),250));}};
+$("otherProfileVideo").onclick=()=>{if(viewedProfile){const p=viewedProfile;startChat(p.uid,p).then(()=>setTimeout(()=>$ ("videoCallButton").click(),250));}};
+
 function showDashboard(profile){
  currentProfile=profile;
  $("loading").classList.add("hidden");
@@ -526,7 +591,8 @@ $("searchButton").onclick=async()=>{
   const title=document.createElement("strong");title.textContent=profile.name+" (@"+profile.username+")";
   const button=document.createElement("button");button.textContent="Start Chat";
   button.onclick=()=>startChat(uid,profile);
-  person.append(title,button);$("searchResult").append(person);
+  const profileButton=document.createElement("button");profileButton.className="secondary";profileButton.textContent="View Profile";profileButton.onclick=()=>openOtherProfile(profile,uid);
+  person.append(title,profileButton,button);$("searchResult").append(person);
  }catch(e){$("searchResult").textContent="Search error: "+e.message;}
 };
 
@@ -550,12 +616,15 @@ function openChat(chatId,otherProfile,otherUid){
  if(messageListener){messageListener();messageListener=null;}
  activeChat=chatId;
  activeOther={...otherProfile,uid:otherUid};
+ try{history.pushState({raazChat:true},"",location.href);chatHistoryState=true;}catch(_){}
  $("dashboard").classList.add("hidden");
  document.body.classList.add("chat-open");
  $("chatSection").classList.remove("hidden");
  $("chatTitle").textContent=otherProfile.name;
  $("chatPresence").textContent="@"+otherProfile.username+" · RAAZ private chat";
  $("chatAvatar").textContent=(otherProfile.name||"R").charAt(0).toUpperCase();
+ $("chatAvatar").onclick=()=>openOtherProfile(activeOther,activeOther.uid);
+ $("chatTitle").onclick=()=>openOtherProfile(activeOther,activeOther.uid);
  $("messages").innerHTML="";
  const messagesRef=collection(db,"chats",chatId,"messages");
  messageListener=onSnapshot(messagesRef,snapshot=>{
@@ -607,7 +676,22 @@ $("closeChat").onclick=()=>{
  $("chatSection").classList.add("hidden");
  document.body.classList.remove("chat-open");
  $("dashboard").classList.remove("hidden");
+ if(chatHistoryState){chatHistoryState=false;try{history.back();}catch(_){}}
 };
+
+// Android system Back / browser Back: close only the top screen, not the whole app.
+function closeChatFromBack(){
+ if($("otherProfileScreen")&&!$("otherProfileScreen").classList.contains("hidden")){closeProfileScreens();return true;}
+ if($("myProfileScreen")&&!$("myProfileScreen").classList.contains("hidden")){closeProfileScreens();return true;}
+ if(!$ ("chatSection").classList.contains("hidden")){$("closeChat").click();return true;}
+ return false;
+}
+window.addEventListener("popstate",()=>{
+ chatHistoryState=false;
+ if(closeChatFromBack()){history.pushState({raaz:true},"",location.href);}
+});
+window.addEventListener("keydown",e=>{if(e.key==="Escape")closeChatFromBack();});
+window.addEventListener("load",()=>{history.pushState({raaz:true},"",location.href);});
 
 // My chats
 function listenChats(){
