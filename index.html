@@ -413,6 +413,72 @@ body[data-raaz-layout="compact"] #chatsPanel .chatItem,body[data-raaz-layout="co
   }
 }
 
+
+/* RAAZ video-call layout refinement: dock filters close to the bottom */
+#activeCallPanel .callBox{
+  position:relative;
+  min-height:100dvh;
+  height:100dvh;
+  padding:calc(10px + env(safe-area-inset-top)) 10px calc(8px + env(safe-area-inset-bottom));
+  justify-content:flex-start;
+  gap:0;
+}
+#activeCallPanel .videoArea{
+  position:absolute;inset:0;width:100%;height:100%;min-height:100dvh;
+  max-height:none;margin:0;border:0;border-radius:0;z-index:0;
+}
+#activeCallPanel .activeCallHeading{
+  position:absolute;top:calc(10px + env(safe-area-inset-top));left:10px;
+  z-index:5;margin:0;max-width:calc(100% - 20px);
+}
+#activeCallPanel .callFilters{
+  position:absolute;
+  left:10px;right:10px;
+  bottom:calc(112px + env(safe-area-inset-bottom));
+  width:auto;max-width:680px;margin:0 auto;
+  max-height:22vh;overflow-x:hidden;overflow-y:auto;
+  padding:7px 9px;border-radius:16px;
+  background:#100b2dcc;backdrop-filter:blur(12px);
+  z-index:6;
+}
+#activeCallPanel .callFiltersTitle{display:none}
+#activeCallPanel .callFilterStrip{
+  justify-content:flex-start;gap:9px;padding:2px 1px;
+  overflow-x:auto;overflow-y:hidden;scrollbar-width:none;
+}
+#activeCallPanel .callFilterStrip::-webkit-scrollbar{display:none}
+#activeCallPanel .callFilterStrip button{
+  flex:0 0 48px;width:48px;min-height:46px;height:46px;
+  padding:0;border-radius:14px;font-size:0;gap:0;
+}
+#activeCallPanel .callFilterStrip button span{font-size:23px}
+#activeCallPanel .beautyControl{margin-top:5px;padding:3px 2px;gap:9px}
+#activeCallPanel .beautyControl input{min-width:50px}
+#activeCallPanel .audioRouteTools{
+  position:absolute;left:50%;transform:translateX(-50%);
+  bottom:calc(70px + env(safe-area-inset-bottom));
+  z-index:7;width:auto;margin:0;display:flex;gap:9px;
+}
+#activeCallPanel .audioRouteTools button{
+  width:38px;height:38px;min-height:38px;padding:0;
+  display:grid;place-items:center;border-radius:50%;font-size:18px;
+}
+#activeCallPanel #audioRouteStatus{display:none}
+#activeCallPanel .callActions{
+  position:absolute;left:10px;right:10px;bottom:calc(7px + env(safe-area-inset-bottom));
+  z-index:8;width:auto;margin:0 auto;padding:7px 8px;
+  gap:clamp(8px,2.5vw,16px);
+}
+#activeCallPanel .callActions button{
+  width:52px;height:52px;min-height:52px;flex:0 0 52px;
+  font-size:23px;
+}
+@media(max-height:650px){
+  #activeCallPanel .callFilters{bottom:calc(100px + env(safe-area-inset-bottom));max-height:18vh}
+  #activeCallPanel .audioRouteTools{bottom:calc(62px + env(safe-area-inset-bottom))}
+  #activeCallPanel .callActions button{width:46px;height:46px;min-height:46px;flex-basis:46px}
+}
+
 </style>
 
 <style id="raaz-chatroom-fixed-final">
@@ -680,22 +746,22 @@ body.raaz-chat-open #chatSection #chatInput {
       <audio id="remoteAudio" class="callAudio" autoplay></audio>
     </div>
     <div class="callFilters" id="callFilters">
-      <p class="callFiltersTitle">✨ Live face filters</p>
+      <p class="callFiltersTitle" aria-hidden="true">✨</p>
       <div class="callFilterStrip" role="group" aria-label="Choose a live face filter">
-        <button type="button" class="active" data-lens="none"><span>◉</span>Original</button>
-        <button type="button" data-lens="dog"><span>🐶</span>Dog</button>
-        <button type="button" data-lens="bunny"><span>🐰</span>Bunny</button>
-        <button type="button" data-lens="glasses"><span>😎</span>Shades</button>
-        <button type="button" data-lens="crown"><span>👑</span>Crown</button>
-        <button type="button" data-lens="sparkle"><span>✨</span>Sparkle</button>
-        <button type="button" data-lens="rainbow"><span>🌈</span>Rainbow</button>
+        <button type="button" class="active" data-lens="none" aria-label="Original filter" title="Original"><span>◉</span></button>
+        <button type="button" data-lens="dog" aria-label="Dog filter" title="Dog"><span>🐶</span></button>
+        <button type="button" data-lens="bunny" aria-label="Bunny filter" title="Bunny"><span>🐰</span></button>
+        <button type="button" data-lens="glasses" aria-label="Glasses filter" title="Glasses"><span>😎</span></button>
+        <button type="button" data-lens="crown" aria-label="Crown filter" title="Crown"><span>👑</span></button>
+        <button type="button" data-lens="sparkle" aria-label="Sparkle filter" title="Sparkle"><span>✨</span></button>
+        <button type="button" data-lens="rainbow" aria-label="Rainbow filter" title="Rainbow"><span>🌈</span></button>
       </div>
-      <label class="beautyControl" for="beautyLevel">✨ Natural soft beauty <input id="beautyLevel" type="range" min="0" max="5" value="2" step="1"><span class="beautyValue" id="beautyValue">2/5</span></label>
+      <label class="beautyControl" for="beautyLevel" aria-label="Beauty level"><span aria-hidden="true">✨</span><input id="beautyLevel" type="range" min="0" max="5" value="2" step="1" title="Beauty level"><span class="beautyValue" id="beautyValue">2/5</span></label>
     </div>
     <div class="audioRouteTools" aria-label="Audio output selection">
-      <button type="button" id="earpieceRouteButton" class="secondary">📱 فون ایئرپیس</button>
-      <button type="button" id="speakerRouteButton" class="secondary">🔊 اسپیکر</button>
-      <button type="button" id="handsfreeRouteButton" class="secondary">🎧 ہینڈز فری</button>
+      <button type="button" id="earpieceRouteButton" class="secondary" aria-label="Phone earpiece" title="Phone earpiece">📱</button>
+      <button type="button" id="speakerRouteButton" class="secondary" aria-label="Speaker" title="Speaker">🔊</button>
+      <button type="button" id="handsfreeRouteButton" class="secondary" aria-label="Hands-free" title="Hands-free">🎧</button>
     </div>
     <p class="small" id="audioRouteStatus">آواز کا آؤٹ پٹ منتخب کریں</p>
     <div class="callActions">
@@ -1675,6 +1741,74 @@ raazUiObserver.observe(document.body,{childList:true,subtree:true});
  // Rename legacy tab labels in the app's language updater.
  const baseLang=applyLanguage;applyLanguage=function(lang){if(baseLang)baseLang(lang);const labels={ur:['چیٹس','اسٹیٹس','کالز','گروپس','سیٹنگز'],en:['Chats','Status','Calls','Groups','Settings'],ar:['الدردشات','الحالة','المكالمات','المجموعات','الإعدادات']}[lang]||['چیٹس','اسٹیٹس','کالز','گروپس','سیٹنگز'];document.querySelectorAll('#bottomNav button').forEach((b,i)=>{const span=b.querySelector('span');if(span)b.lastChild.textContent=labels[i];});};
 window.setDashboardTab=setDashboardTab;window.applyRaazTheme=applyRaazTheme;window.applyLanguage=applyLanguage;
+})();
+
+
+
+/* RAAZ unified full-screen settings and preference center */
+(function(){
+ const $=id=>document.getElementById(id);
+ const style=document.createElement('style');
+ style.textContent=`
+ #raazSettingsFull{position:fixed;inset:0;z-index:1200;display:none;overflow-y:auto;overscroll-behavior:contain;padding:calc(16px + env(safe-area-inset-top)) 16px calc(28px + env(safe-area-inset-bottom));background:radial-gradient(ellipse at 10% 0%,#5820a7 0%,transparent 42%),radial-gradient(ellipse at 100% 30%,#172c79 0%,transparent 42%),linear-gradient(145deg,#09051e,#130b35 55%,#09051e);color:#fff}
+ #raazSettingsFull.open{display:block}#raazSettingsFull .rsHead{display:flex;align-items:center;gap:12px;position:sticky;top:0;z-index:3;padding:7px 0 16px;background:linear-gradient(#10082bf5,#10082bdf);backdrop-filter:blur(14px)}
+ #raazSettingsFull .rsBack{width:44px;height:44px;border-radius:15px;border:1px solid #ffffff25;background:#ffffff12;color:white;font-size:24px}
+ #raazSettingsFull .rsTitle{font-size:21px;font-weight:800;margin:0}#raazSettingsFull .rsSub{font-size:12px;color:#c7b9ec;margin:3px 0 0}
+ #raazSettingsFull .rsCard{border:1px solid #ffffff20;background:#ffffff0b;border-radius:19px;padding:15px;margin:0 0 12px;box-shadow:0 10px 26px #05021440}
+ #raazSettingsFull .rsCategory{display:flex;align-items:center;gap:13px;width:100%;padding:14px;border:1px solid #ffffff18;background:#ffffff0a;border-radius:17px;color:white;text-align:left;margin:0 0 9px}
+ #raazSettingsFull .rsIcon{width:42px;height:42px;display:grid;place-items:center;border-radius:14px;background:linear-gradient(135deg,#762ce7,#c02b9c);font-size:21px;flex:none}
+ #raazSettingsFull .rsCategory b{display:block;font-size:15px}#raazSettingsFull .rsCategory small{display:block;color:#c8bce7;font-size:11px;margin-top:3px}
+ #raazSettingsFull .rsRow{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:12px 0;border-bottom:1px solid #ffffff14}#raazSettingsFull .rsRow:last-child{border-bottom:0}
+ #raazSettingsFull .rsRow b{font-size:14px;display:block}#raazSettingsFull .rsRow small{display:block;color:#b9acd9;font-size:11px;margin-top:3px;line-height:1.5}
+ #raazSettingsFull input[type=checkbox]{width:22px;height:22px;accent-color:#a855f7;flex:none}#raazSettingsFull select,#raazSettingsFull input[type=text],#raazSettingsFull input[type=number]{max-width:48%;border:1px solid #ffffff2b;border-radius:12px;background:#171037;color:#fff;padding:10px}
+ #raazSettingsFull button.rsAction{border:1px solid #ffffff25;background:linear-gradient(135deg,#6927ce,#a32a9b);color:#fff;border-radius:12px;padding:10px 13px}#raazSettingsFull .rsNote{font-size:11px;line-height:1.6;color:#c1b4df;margin:8px 2px}
+ #raazSettingsFull .rsChoice{display:flex;gap:8px;flex-wrap:wrap}#raazSettingsFull .rsChoice button{border:1px solid #ffffff25;background:#ffffff10;color:#fff;padding:10px 12px;border-radius:12px}#raazSettingsFull .rsChoice button[aria-pressed=true]{background:linear-gradient(135deg,#762ce7,#bd299d);border-color:#ffffff70}
+ body.raaz-settings-open{overflow:hidden}#featurePanel.raaz-settings-placeholder{display:none!important}
+ `;document.head.append(style);
+ const host=document.createElement('div');host.id='raazSettingsFull';host.setAttribute('aria-live','polite');document.body.append(host);
+ const categories=[
+  ['sounds','🔔','Notifications & Ringtones','میسج، وائس اور ویڈیو کال کی آوازیں'],
+  ['privacy','🔒','Privacy & Security','لاسٹ سین، آن لائن اسٹیٹس اور ریڈ رسید'],
+  ['chat','💬','Chat Settings','چیٹ، میڈیا اور پیغامات کی ترجیحات'],
+  ['appearance','🎨','Theme & Appearance','تھیم اور اسکرین کی ظاہری ترتیب'],
+  ['account','👤','Account & Language','پروفائل، زبان اور اکاؤنٹ'],
+  ['extras','✨','Chat Features','ٹائپنگ، ری ایکشنز، پن اور دیگر سہولتیں']
+ ];
+ let page='home',pageStack=[];
+ const get=(k,d=false)=>{try{const v=localStorage.getItem('raazPref_'+k);return v===null?d:v==='true'}catch(_){return d}};
+ const set=(k,v)=>{try{localStorage.setItem('raazPref_'+k,String(v))}catch(_){}};
+ function row(label,desc,key,def=false){return `<div class="rsRow"><div><b>${label}</b><small>${desc||''}</small></div><input type="checkbox" data-pref="${key}" ${get(key,def)?'checked':''} aria-label="${label}"></div>`}
+ function selectRow(label,desc,key,options,def){let val='';try{val=localStorage.getItem('raazPref_'+key)||def}catch(_){val=def}return `<div class="rsRow"><div><b>${label}</b><small>${desc||''}</small></div><select data-pref-select="${key}">${options.map(o=>`<option value="${o[0]}" ${val===o[0]?'selected':''}>${o[1]}</option>`).join('')}</select></div>`}
+ function render(){
+  const isHome=page==='home';let title='Settings',body='';
+  if(isHome){body=`<div class="rsCard"><h3>RAAZ Settings</h3><p class="rsNote">ہر کیٹیگری کھول کر اس کی الگ مکمل اسکرین میں سیٹنگز تبدیل کریں۔</p></div>`+categories.map(c=>`<button class="rsCategory" data-open="${c[0]}"><span class="rsIcon">${c[1]}</span><span><b>${c[2]}</b><small>${c[3]}</small></span><span style="margin-left:auto;font-size:22px">›</span></button>`).join('');}
+  if(page==='sounds'){title='Notifications & Ringtones';body=`<div class="rsCard"><h3>آوازیں اور رنگ ٹونز</h3>${selectRow('Message ringtone','پیغام آنے پر آواز','messageTone',[['default','Default'],['chime','Chime'],['soft','Soft'],['bell','Bell'],['none','None']],'default')}<div class="rsRow"><div><b>Message ringtone preview</b><small>منتخب آواز سنیں</small></div><button class="rsAction" data-preview="message">▶</button></div>${selectRow('Voice call ringtone','آڈیو کال کے لیے الگ آواز','voiceTone',[['default','Default'],['classic','Classic'],['pulse','Pulse'],['none','None']],'classic')}<div class="rsRow"><div><b>Voice call preview</b></div><button class="rsAction" data-preview="voice">▶</button></div>${selectRow('Video call ringtone','ویڈیو کال کے لیے الگ آواز','videoTone',[['default','Default'],['digital','Digital'],['soft','Soft'],['none','None']],'digital')}<div class="rsRow"><div><b>Video call preview</b></div><button class="rsAction" data-preview="video">▶</button></div>${row('Vibration','کال اور نوٹیفکیشن پر وائبریشن','vibration',true)}${row('Silent mode','تمام رنگ ٹونز خاموش رکھیں','silentMode',false)}${row('Notification sound','نوٹیفکیشن کی آواز فعال رکھیں','notificationSound',true)}${row('Notification preview','نوٹیفکیشن میں پیغام کا متن دکھائیں','notificationPreview',true)}${row('Group notifications','گروپ نوٹیفکیشنز وصول کریں','groupNotifications',true)}${row('Individual chat notifications','ذاتی چیٹس کے نوٹیفکیشنز','chatNotifications',true)}</div><p class="rsNote">یہ ترجیحات اس ڈیوائس پر محفوظ ہیں۔ ویب ایپ بند ہونے پر پس منظر میں کال/پیغام کی رنگ ٹون چلانے کے لیے الگ Push Notification سروس درکار ہوتی ہے۔</p>`;}
+  if(page==='privacy'){title='Privacy & Security';body=`<div class="rsCard"><h3>آن لائن اور پرائیویسی</h3>${row('Last seen','آخری بار آن لائن ہونے کا وقت دکھائیں','lastSeen',true)}${row('Online status','آن لائن ہونے کا نشان دکھائیں','onlineStatus',true)}${row('Read receipts','نیلے ڈبل ٹِکس / پڑھے جانے کی رسید','readReceipts',true)}${row('Typing indicator','دوسرے شخص کو ٹائپنگ دکھائیں','typingIndicator',true)}${selectRow('Profile photo visibility','کون تصویر دیکھ سکتا ہے','photoPrivacy',[['everyone','Everyone'],['contacts','Contacts'],['nobody','Nobody']],'everyone')}${selectRow('About visibility','آپ کا About کون دیکھ سکتا ہے','aboutPrivacy',[['everyone','Everyone'],['contacts','Contacts'],['nobody','Nobody']],'everyone')}${row('App lock','ایپ لاک کا آپشن فعال کریں','appLock',false)}${row('Two-step verification','اضافی اکاؤنٹ تصدیق','twoStep',false)}</div><div class="rsCard"><h3>حفاظتی کنٹرول</h3><p class="rsNote">بلاک کیے گئے رابطوں اور اکاؤنٹ کی تصدیق کے لیے سرور سائیڈ سکیورٹی اور لاگ اِن سسٹم کی مزید ترتیب درکار ہے۔</p><button class="rsAction" data-info="blocked">🚫 Blocked contacts</button></div>`;}
+  if(page==='chat'){title='Chat Settings';body=`<div class="rsCard"><h3>چیٹ کی ترجیحات</h3>${row('Send with Enter','Enter سے پیغام بھیجیں','sendWithEnter',true)}${selectRow('Font size','پیغام کا متن','fontSize',[['small','Small'],['medium','Medium'],['large','Large']],'medium')}${selectRow('Media auto-download','میڈیا خودکار ڈاؤن لوڈ','autoDownload',[['wifi','Wi-Fi only'],['always','Always'],['never','Never']],'wifi')}${row('Chat wallpaper','چیٹ کا پس منظر منتخب کریں','chatWallpaper',false)}${row('Chat backup reminders','چیٹ بیک اپ یاد دہانی','backupReminder',false)}${row('Save starred messages','اسٹار کیے گئے پیغامات محفوظ رکھیں','starredMessages',true)}</div><div class="rsCard"><h3>چیٹ مینجمنٹ</h3>${row('Archived chats','آرکائیو چیٹس دکھائیں','archivedChats',true)}${row('Confirm before delete','حذف کرنے سے پہلے تصدیق','confirmDelete',true)}<p class="rsNote">Clear chat history اور delete message کے لیے ہر چیٹ کے اندر متعلقہ پیغام منتخب کریں۔</p></div>`;}
+  if(page==='appearance'){title='Theme & Appearance';body=`<div class="rsCard"><h3>تھیم منتخب کریں</h3><div class="rsChoice">${[['purple','🟣 Purple'],['blue','🔵 Blue'],['pink','💗 Pink'],['ocean','🌊 Ocean'],['emerald','🌿 Emerald'],['sunset','🌅 Sunset'],['midnight','🌌 Midnight'],['rose','🌸 Rose']].map(x=>`<button data-theme-choice="${x[0]}" aria-pressed="${(localStorage.getItem('raazTheme')||'purple')===x[0]}">${x[1]}</button>`).join('')}</div>${selectRow('Display mode','لائٹ یا ڈارک موڈ','displayMode',[['dark','Dark'],['light','Light'],['system','System']],'dark')}${row('Use gradient accents','جامنی/نیلا/گلابی گریڈینٹ','gradientAccents',true)}</div><div class="rsCard"><h3>Layout</h3><p class="rsNote">ڈیش بورڈ اور چیٹ روم کا منظور شدہ لے آؤٹ تبدیل نہیں ہوگا۔</p></div>`;}
+  if(page==='account'){title='Account & Language';body=`<div class="rsCard"><h3>پروفائل</h3><div class="rsRow"><div><b>Display name</b><small>آپ کا موجودہ نام</small></div><strong>${(window.currentProfile?.name||'RAAZ User').replace(/[&<>]/g,'')}</strong></div><div class="rsRow"><div><b>Username</b><small>آپ کا منفرد یوزرنیم</small></div><strong>@${(window.currentProfile?.username||'').replace(/[&<>]/g,'')}</strong></div>${selectRow('App language','ایپ کی زبان','appLanguage',[['ur','اردو'],['en','English'],['ar','العربية']],localStorage.getItem('raazLanguage')||'ur')}</div><div class="rsCard"><h3>اکاؤنٹ</h3><p class="rsNote">RAAZ by Malik · موجودہ Firebase اکاؤنٹ برقرار رہے گا۔</p><button class="rsAction" data-account="profile">Edit profile in Settings</button></div>`;}
+  if(page==='extras'){title='Chat Features';body=`<div class="rsCard"><h3>پیغام کی سہولتیں</h3>${row('Message reactions','ایموجی ری ایکشنز','reactions',true)}${row('Reply to messages','کسی پیغام کا جواب','replyMessages',true)}${row('Forward messages','پیغام آگے بھیجنا','forwardMessages',true)}${row('Pin messages','اہم پیغام پن کرنا','pinMessages',true)}${row('Star messages','پسندیدہ پیغام محفوظ کرنا','starMessages',true)}${row('Mute conversations','چیٹ خاموش کرنا','muteConversations',true)}</div><div class="rsCard"><h3>حیثیت کے اشارے</h3>${row('Online / Offline indicator','رابطے کی دستیابی','presenceIndicator',true)}${row('Last seen display','آخری سرگرمی کا وقت','lastSeenDisplay',true)}${row('Typing indicator','ٹائپنگ کا اشارہ','typingDisplay',true)}${row('Message delivery ticks','سنگل اور ڈبل ٹِکس','deliveryTicks',true)}</div><p class="rsNote">ان آپشنز کی ترجیحات محفوظ ہوتی ہیں۔ ان کے حقیقی صارفین کے درمیان کام کرنے کے لیے Firestore presence/read-receipt rules اور متعلقہ sync handlers بھی درکار ہیں؛ صرف سوئچ آن کرنے سے سرور فیچر فعال نہیں ہوتا۔</p>`;}
+  host.innerHTML=`<div class="rsHead"><button class="rsBack" id="rsBack" aria-label="Back">‹</button><div><h2 class="rsTitle">${title}</h2><p class="rsSub">RAAZ by Malik</p></div></div>${body}`;
+  $('rsBack').onclick=back;
+  host.querySelectorAll('[data-open]').forEach(b=>b.onclick=()=>go(b.dataset.open));
+  host.querySelectorAll('[data-pref]').forEach(el=>el.onchange=()=>{set(el.dataset.pref,el.checked);if(el.dataset.pref==='silentMode'&&el.checked)set('messageTone','none');});
+  host.querySelectorAll('[data-pref-select]').forEach(el=>el.onchange=()=>{try{localStorage.setItem('raazPref_'+el.dataset.prefSelect,el.value)}catch(_){ }if(el.dataset.prefSelect==='appLanguage'&&window.applyLanguage)window.applyLanguage(el.value)});
+  host.querySelectorAll('[data-theme-choice]').forEach(b=>b.onclick=()=>{window.applyRaazTheme?.(b.dataset.themeChoice);render()});
+  host.querySelectorAll('[data-preview]').forEach(b=>b.onclick=()=>preview(b.dataset.preview));
+  host.querySelectorAll('[data-info]').forEach(b=>b.onclick=()=>alert('Blocked contacts management will be connected to the account security service.'));
+  host.querySelectorAll('[data-account]').forEach(b=>b.onclick=()=>{go('account');});
+ }
+ function go(p){pageStack.push(page);page=p;history.pushState({raazSettings:true,page:p},'',location.href);render()}
+ function back(){if(pageStack.length){history.back()}else close()}
+ function close(){host.classList.remove('open');document.body.classList.remove('raaz-settings-open');page='home';pageStack=[];const old=window.setDashboardTab;if(old)old('home');if(history.state?.raazSettings)history.back()}
+ function open(){page='home';pageStack=[];host.classList.add('open');document.body.classList.add('raaz-settings-open');render();history.pushState({raazSettings:true,page:'home'},'',location.href)}
+ function preview(type){try{if(get('silentMode',false)||get('notificationSound',true)===false)return;const C=window.AudioContext||window.webkitAudioContext;if(!C)return;const ctx=new C(),o=ctx.createOscillator(),g=ctx.createGain();o.connect(g);g.connect(ctx.destination);o.type='sine';o.frequency.value=type==='voice'?660:type==='video'?880:520;g.gain.setValueAtTime(.0001,ctx.currentTime);g.gain.exponentialRampToValueAtTime(.12,ctx.currentTime+.04);g.gain.exponentialRampToValueAtTime(.0001,ctx.currentTime+.42);o.start();o.stop(ctx.currentTime+.45);setTimeout(()=>ctx.close(),600);if(get('vibration',true)&&navigator.vibrate)navigator.vibrate(80)}catch(e){console.warn('Tone preview unavailable',e)}}
+ window.addEventListener('popstate',()=>{if(!host.classList.contains('open'))return;if(pageStack.length){page=pageStack.pop();render()}else{host.classList.remove('open');document.body.classList.remove('raaz-settings-open');page='home';}});
+ const original=window.setDashboardTab;
+ window.setDashboardTab=function(tab){if(original)original(tab);if(tab==='settings'){open();return}if(host.classList.contains('open')){host.classList.remove('open');document.body.classList.remove('raaz-settings-open')}};
+ // Replace the settings navigation click after the existing handlers are registered.
+ document.querySelectorAll('#bottomNav button[data-tab="settings"]').forEach(b=>{b.addEventListener('click',e=>{e.stopImmediatePropagation();open()},true)});
+ window.raazOpenSettings=open;
 })();
 
 // Service worker
