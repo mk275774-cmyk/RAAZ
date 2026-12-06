@@ -838,7 +838,7 @@ const storage=getStorage(app);
 const $=id=>document.getElementById(id);
 
 let currentUser=null,currentProfile=null,activeChat=null,activeOther=null;
-let messageListener=null,chatListener=null,incomingListener=null,chatCallHistoryListener=null,starting=false;
+let messageListener=null,chatListener=null,incomingListener=null,chatCallHistoryListener=null,presenceListener=null,starting=false;
 let chatCallHistoryRows=[];
 let callHistoryListeners=[],callHistoryRows=[],callHistoryFilter="all",callHistorySearch="";
 let activeCallId=null,activeCallRef=null,activeCallRole=null,activeCallType=null;
@@ -877,8 +877,21 @@ function showDashboard(profile){
  $("dashUsername").textContent="@"+profile.username;
  setDashboardTab("home");
 }
+// Basic foreground presence. Firestore stores the last known online state.
+async function setMyPresence(isOnline){
+ if(!currentUser)return;
+ try{await setDoc(doc(db,"users",currentUser.uid),{online:!!isOnline,lastSeen:serverTimestamp()},{merge:true});}
+ catch(e){console.warn("Presence update failed:",e);}
+}
+window.addEventListener("pagehide",()=>{
+ // Best-effort offline marker when the page is closed or backgrounded.
+ if(currentUser)setDoc(doc(db,"users",currentUser.uid),{online:false,lastSeen:serverTimestamp()},{merge:true}).catch(()=>{});
+});
+document.addEventListener("visibilitychange",()=>{if(document.visibilityState==="visible")setMyPresence(true);});
+
 async function loadUser(user){
  currentUser=user;
+ setMyPresence(true);
  $("loading").classList.add("hidden");
  try{
   const snap=await getDoc(doc(db,"users",user.uid));
@@ -1004,6 +1017,7 @@ async function startChat(otherUid,otherProfile){
 function openChat(chatId,otherProfile,otherUid){
  if(messageListener){messageListener();messageListener=null;}
  if(chatCallHistoryListener){chatCallHistoryListener();chatCallHistoryListener=null;}
+ if(presenceListener){presenceListener();presenceListener=null;}
  activeChat=chatId;
  activeOther={...otherProfile,uid:otherUid};
  document.body.classList.add("raaz-chat-open");
@@ -1012,6 +1026,7 @@ function openChat(chatId,otherProfile,otherUid){
  $("chatSection").classList.remove("hidden");
  $("chatTitle").textContent=otherProfile.name;
  $("chatPresence").textContent="@"+otherProfile.username+" · RAAZ private chat";
+ presenceListener=onSnapshot(doc(db,"users",otherUid),snap=>{const d=snap.exists()?snap.data():{};const online=!!d.online;const seen=d.lastSeen&&typeof d.lastSeen.toDate==="function"?d.lastSeen.toDate().toLocaleString():"وقت دستیاب نہیں";$("chatPresence").textContent=(online?"● Online":"آخری بار: "+seen)+" · @"+otherProfile.username;},e=>console.warn("Presence listener:",e));
  $("chatAvatar").textContent=(otherProfile.name||"R").charAt(0).toUpperCase();
  $("messages").innerHTML="";
  const quickTools=$("chatSection").querySelector(".chatQuickTools");
@@ -1027,6 +1042,9 @@ function openChat(chatId,otherProfile,otherUid){
   items.sort((a,b)=>(a.createdAt?.toMillis?.()||0)-(b.createdAt?.toMillis?.()||0));
   $("messages").innerHTML="";
   items.forEach(item=>{
+   if(item.senderId!==currentUser.uid && item.status!=="read"){
+    updateDoc(doc(db,"chats",chatId,"messages",item.id),{status:"read",readAt:serverTimestamp()}).catch(e=>console.warn("Read receipt update failed:",e));
+   }
    const bubble=document.createElement("div");
    bubble.className="msg"+(item.senderId===currentUser.uid?" mine":"");
    let content;
@@ -1040,7 +1058,9 @@ function openChat(chatId,otherProfile,otherUid){
    if(item.createdAt&&typeof item.createdAt.toDate==="function"){
     time=item.createdAt.toDate().toLocaleTimeString([], {hour:"numeric",minute:"2-digit"});
    }
-   label.textContent=(time?time+"  ·  ":"")+(item.senderId===currentUser.uid?"You":"Message");
+   const ticks=item.senderId===currentUser.uid?(item.status==="read"?" ✓✓":item.status==="delivered"?" ✓✓":" ✓"):"";
+   label.textContent=(time?time+"  ·  ":"")+(item.senderId===currentUser.uid?"You":"Message")+ticks;
+   if(item.senderId===currentUser.uid&&item.status==="read")label.style.color="#55c7ff";
    bubble.append(content,label);$("messages").append(bubble);
   });
   renderChatCallHistory();
@@ -1084,13 +1104,16 @@ function renderChatCallHistory(){
 async function sendMessage(){
  const text=$("chatInput").value.trim();
  if(!text||!activeChat)return;
+ if(!currentUser?.uid){showMessage("اکاؤنٹ ابھی تیار نہیں، دوبارہ کوشش کریں۔",true);return;}
+ const chatAtSend=activeChat;
  $("sendButton").disabled=true;
  try{
-  await addDoc(collection(db,"chats",activeChat,"messages"),{
-   senderId:currentUser.uid,text,createdAt:serverTimestamp()
+  await addDoc(collection(db,"chats",chatAtSend,"messages"),{
+   senderId:currentUser.uid,text,status:"sent",createdAt:serverTimestamp()
   });
-  $("chatInput").value="";
- }catch(e){showMessage("Send error: "+e.message,true);}
+  if(activeChat===chatAtSend)$("chatInput").value="";
+  showMessage("پیغام بھیج دیا گیا۔");
+ }catch(e){console.error("RAAZ text send failed",e);showMessage("پیغام نہیں بھیجا جا سکا: "+(e.code==="permission-denied"?"Firestore Rules میں اس چیٹ کے ممبرز کو پیغام لکھنے کی اجازت نہیں۔":e.message),true);}
  finally{$("sendButton").disabled=false;}
 }
 $("sendButton").onclick=sendMessage;
@@ -1108,12 +1131,13 @@ async function uploadChatMedia(file,kind){
   await uploadBytes(target,file,{contentType:file.type||"application/octet-stream"});
   const url=await getDownloadURL(target);
   await addDoc(collection(db,"chats",activeChat,"messages"),{
-   senderId:currentUser.uid,type:kind,url,fileName:file.name||safeName,mimeType:file.type||"application/octet-stream",size:file.size,createdAt:serverTimestamp()
+   senderId:currentUser.uid,type:kind,url,fileName:file.name||safeName,mimeType:file.type||"application/octet-stream",size:file.size,status:"sent",createdAt:serverTimestamp()
   });
   showMessage(kind==="image"?"تصویر بھیج دی گئی۔":kind==="audio"?"وائس میسج بھیج دیا گیا۔":"فائل بھیج دی گئی۔");
  }catch(e){
   console.error("RAAZ media upload failed",e);
-  showMessage("فائل نہیں بھیجی جا سکی: "+(e.code==="storage/unauthorized"?"Firebase Storage Rules اپ لوڈ کی اجازت نہیں دے رہے۔":e.message),true);
+  const reason=e.code==="storage/unauthorized"?"Firebase Storage Rules اپ لوڈ کی اجازت نہیں دے رہے۔":e.code==="permission-denied"?"Firestore Rules پیغام محفوظ کرنے کی اجازت نہیں دے رہے۔":e.message;
+  showMessage("فائل نہیں بھیجی جا سکی: "+reason,true);
  }
 }
 const mediaFileInput=$("mediaFileInput"),videoFileInput=$("videoFileInput"),documentFileInput=$("documentFileInput");
