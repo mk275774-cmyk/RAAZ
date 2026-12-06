@@ -492,6 +492,14 @@ body[data-raaz-layout="compact"] #chatsPanel .chatItem,body[data-raaz-layout="co
 .chatQuickTools.tools-open{display:flex!important;flex-wrap:wrap;overflow:visible}
 .chatQuickTools button{min-height:40px}
 
+
+.chatCallHistoryHeading{width:fit-content;max-width:90%;margin:14px auto 8px;padding:6px 12px;border-radius:14px;background:#30245d;color:#d9d0ff;font-size:12px;text-align:center}
+.chatCallHistoryCard{display:flex;align-items:center;gap:12px;width:min(88%,360px);margin:8px auto;padding:12px 14px;border:1px solid #ffffff24;border-radius:16px;background:linear-gradient(135deg,#29205a,#1c1945);color:#fff}
+.chatCallHistoryIcon{width:38px;height:38px;display:grid;place-items:center;flex:0 0 38px;border-radius:50%;background:#7048c7;font-size:19px}
+.chatCallHistoryDetails{display:flex;flex-direction:column;gap:4px;min-width:0}
+.chatCallHistoryDetails strong{font-size:13px}
+.chatCallHistoryDetails small{font-size:11px;color:#c9c1e8;overflow-wrap:anywhere}
+
 </style>
 
 <style id="raaz-chatroom-fixed-final">
@@ -830,7 +838,8 @@ const storage=getStorage(app);
 const $=id=>document.getElementById(id);
 
 let currentUser=null,currentProfile=null,activeChat=null,activeOther=null;
-let messageListener=null,chatListener=null,incomingListener=null,starting=false;
+let messageListener=null,chatListener=null,incomingListener=null,chatCallHistoryListener=null,starting=false;
+let chatCallHistoryRows=[];
 let callHistoryListeners=[],callHistoryRows=[],callHistoryFilter="all",callHistorySearch="";
 let activeCallId=null,activeCallRef=null,activeCallRole=null,activeCallType=null;
 let peer=null,localStream=null,remoteStream=null,callDocListener=null,candidateListener=null;
@@ -994,6 +1003,7 @@ async function startChat(otherUid,otherProfile){
 // Open chat and listen to messages
 function openChat(chatId,otherProfile,otherUid){
  if(messageListener){messageListener();messageListener=null;}
+ if(chatCallHistoryListener){chatCallHistoryListener();chatCallHistoryListener=null;}
  activeChat=chatId;
  activeOther={...otherProfile,uid:otherUid};
  document.body.classList.add("raaz-chat-open");
@@ -1010,6 +1020,7 @@ function openChat(chatId,otherProfile,otherUid){
  const composer=$("chatSection").querySelector(".row");
  if(quickTools&&composer)composer.parentNode.insertBefore(quickTools,composer);
  const messagesRef=collection(db,"chats",chatId,"messages");
+ let firstMessageSnapshot=true;
  messageListener=onSnapshot(messagesRef,snapshot=>{
   const items=[];
   snapshot.forEach(d=>items.push({id:d.id,...d.data()}));
@@ -1032,14 +1043,41 @@ function openChat(chatId,otherProfile,otherUid){
    label.textContent=(time?time+"  ·  ":"")+(item.senderId===currentUser.uid?"You":"Message");
    bubble.append(content,label);$("messages").append(bubble);
   });
+  renderChatCallHistory();
   $("messages").scrollTop=$("messages").scrollHeight;
-  snapshot.docChanges().forEach(change=>{
-   if(change.type!=="added")return;
-   const m=change.doc.data();
-   if(m.senderId&&m.senderId!==currentUser.uid)notifyRAAZ("نیا پیغام",(activeOther?.name||"کسی نے")+" نے آپ کو پیغام بھیجا ہے۔","chat-"+activeChat+"-"+change.doc.id);
-  });
+  // Notification delivery is handled once by watchChatNotifications().
+  // Do not notify again from this chat renderer (that caused duplicate alerts).
+  if(firstMessageSnapshot)firstMessageSnapshot=false;
  },error=>showMessage("پیغامات لوڈ نہیں ہوئے: "+(error.code==="permission-denied"?"Firestore Rules میں اس چیٹ کے participants کو messages پڑھنے کی اجازت نہیں۔":error.message),true));
+ // Calls are stored in the shared calls collection and shown inside this conversation.
+ chatCallHistoryListener=onSnapshot(query(collection(db,"calls"),where("chatId","==",chatId)),snapshot=>{
+  chatCallHistoryRows=snapshot.docs.map(d=>({id:d.id,...d.data()})).sort((a,b)=>timestampMs(a.createdAt)-timestampMs(b.createdAt));
+  renderChatCallHistory();
+ },error=>console.warn("Chat call history listener:",error));
  $("chatSection").scrollIntoView({behavior:"smooth"});
+}
+
+// Render audio/video call records at the end of the relevant chat timeline.
+function renderChatCallHistory(){
+ const host=$("messages");if(!host||!activeChat)return;
+ host.querySelectorAll(".chatCallHistoryBlock").forEach(node=>node.remove());
+ if(!chatCallHistoryRows.length)return;
+ const heading=document.createElement("div");heading.className="chatCallHistoryBlock chatCallHistoryHeading";heading.textContent="Call history · کال ہسٹری";host.append(heading);
+ chatCallHistoryRows.forEach(row=>{
+  const mine=row.callerId===currentUser.uid;
+  const missed=row.calleeId===currentUser.uid&&!row.answeredAt&&row.status!=="active";
+  const active=row.status==="ringing"||row.status==="active";
+  const card=document.createElement("div");card.className="chatCallHistoryBlock chatCallHistoryCard";
+  const icon=document.createElement("span");icon.className="chatCallHistoryIcon";icon.textContent=row.type==="video"?"▣":"☎";
+  const details=document.createElement("div");details.className="chatCallHistoryDetails";
+  const title=document.createElement("strong");title.textContent=missed?"Missed "+(row.type==="video"?"video":"audio")+" call":(mine?"Outgoing ":"Incoming ")+(row.type==="video"?"video":"audio")+" call";
+  const meta=document.createElement("small");
+  const when=timestampMs(row.createdAt)?new Date(timestampMs(row.createdAt)).toLocaleString():"وقت دستیاب نہیں";
+  const duration=Number(row.durationSeconds)>0?formatDuration(Number(row.durationSeconds)):"—";
+  meta.textContent=when+" · "+(active?"In progress":"Duration: "+duration);
+  details.append(title,meta);card.append(icon,details);host.append(card);
+ });
+ host.scrollTop=host.scrollHeight;
 }
 
 // Send message
@@ -1106,6 +1144,7 @@ async function toggleVoiceRecording(button){
 
 function closeChatView(fromPopState=false){
  if(messageListener){messageListener();messageListener=null;}
+ if(chatCallHistoryListener){chatCallHistoryListener();chatCallHistoryListener=null;}
  activeChat=null;activeOther=null;
  document.body.classList.remove("raaz-chat-open");
  $("chatSection").classList.add("hidden");
@@ -1428,7 +1467,8 @@ async function startCall(type){
   callDocListener=onSnapshot(activeCallRef,async snap=>{
    if(!snap.exists())return;
    const data=snap.data();
-   if(data.status==="ended"){showMessage("Call ended.");resetCallUI();return;}
+   if(data.status==="ended"||data.status==="missed"){showMessage("Call ended.");resetCallUI();return;}
+   if(data.status==="active"&&!data.callStartedAt){updateDoc(activeCallRef,{callStartedAt:serverTimestamp()}).catch(()=>{});}
    if(data.answer&&peer&&!peer.remoteDescription){
     try{
      await peer.setRemoteDescription(new RTCSessionDescription(data.answer));
@@ -1451,19 +1491,40 @@ $("videoCallButton").onclick=()=>startCall("video");
 function listenForIncomingCalls(){
  if(incomingListener){incomingListener();incomingListener=null;}
  if(!currentUser)return;
+ const MAX_RING_AGE_MS=45*1000;
  const q=query(collection(db,"calls"),where("calleeId","==",currentUser.uid),where("status","==","ringing"));
- incomingListener=onSnapshot(q,snapshot=>{
+ let firstSnapshot=true;
+ const showIncoming=(callDoc,sendNotification)=>{
   if(callBusy||activeCallId)return;
-  const ringing=snapshot.docs.find(d=>d.data().callerId!==currentUser.uid);
-  if(!ringing)return;
-  const data=ringing.data();
-  notifyRAAZ(data.type==="video"?"ویڈیو کال آ رہی ہے":"آڈیو کال آ رہی ہے",(data.callerName||"RAAZ صارف")+" آپ کو کال کر رہے ہیں۔","incoming-call-"+ringing.id);
-  activeCallId=ringing.id;activeCallRef=ringing.ref;activeCallRole="callee";activeCallType=data.type;
+  const data=callDoc.data();
+  if(!data||data.callerId===currentUser.uid)return;
+  const created=timestampMs(data.createdAt);
+  const age=created?Date.now()-created:Infinity;
+  // Never resurrect a stale ringing document when the app is opened later.
+  if(age<0||age>MAX_RING_AGE_MS){
+   updateDoc(callDoc.ref,{status:"missed",endedAt:serverTimestamp(),expiredAt:serverTimestamp()}).catch(e=>console.warn("Could not expire stale call:",e));
+   return;
+  }
+  activeCallId=callDoc.id;activeCallRef=callDoc.ref;activeCallRole="callee";activeCallType=data.type;
+  if(sendNotification)notifyRAAZ(data.type==="video"?"ویڈیو کال آ رہی ہے":"آڈیو کال آ رہی ہے",(data.callerName||"RAAZ صارف")+" آپ کو کال کر رہے ہیں۔","incoming-call-"+callDoc.id);
   $("incomingTitle").textContent=data.callerName||"RAAZ User";
   $("incomingAvatar").textContent=(data.callerName||"R").charAt(0).toUpperCase();
   $("incomingTypeLabel").textContent="RAAZ · "+(data.type==="video"?"VIDEO":"AUDIO")+" CALL";
   $("incomingDescription").textContent=data.type==="video"?"Incoming video call":"Incoming audio call";
   $("incomingCallPanel").classList.remove("hidden");
+ };
+ incomingListener=onSnapshot(q,snapshot=>{
+  if(callBusy||activeCallId)return;
+  if(firstSnapshot){
+   firstSnapshot=false;
+   // Existing calls are checked for freshness, but opening the app itself
+   // must not generate a notification for old call records.
+   snapshot.docs.forEach(d=>showIncoming(d,false));
+   return;
+  }
+  snapshot.docChanges().forEach(change=>{
+   if(change.type==="added")showIncoming(change.doc,true);
+  });
  },e=>showMessage("Incoming call error: "+e.message,true));
  listenCallHistory();
 }
@@ -1524,8 +1585,13 @@ async function acceptCall(){
  $("acceptCallButton").disabled=true;
  try{
   const snap=await getDoc(activeCallRef);
-  if(!snap.exists()||snap.data().status!=="ringing")throw new Error("This call is no longer available.");
+  if(!snap.exists()||snap.data().status!=="ringing")throw new Error("یہ کال اب دستیاب نہیں ہے۔");
   const data=snap.data();
+  const createdAtMs=timestampMs(data.createdAt);
+  if(!createdAtMs||Date.now()-createdAtMs>45*1000){
+   await updateDoc(activeCallRef,{status:"missed",endedAt:serverTimestamp(),expiredAt:serverTimestamp()});
+   throw new Error("یہ پرانی کال ہے، اسے قبول نہیں کیا جا سکتا۔");
+  }
   activeCallType=data.type;activeCallRole="callee";
   localStream=await getMedia(activeCallType);
   $("localVideo").srcObject=localStream;
@@ -1559,14 +1625,22 @@ async function acceptCall(){
  }finally{$("acceptCallButton").disabled=false;}
 }
 $("declineCallButton").onclick=async()=>{
- try{if(activeCallRef)await updateDoc(activeCallRef,{status:"ended"});}catch(e){console.warn(e);}
+ const ref=activeCallRef;
+ try{if(ref)await updateDoc(ref,{status:"ended",endedAt:serverTimestamp(),endedBy:currentUser?.uid||null,durationSeconds:0});}catch(e){console.warn("Could not decline call:",e);}
  resetCallUI();
 };
 $("endCallButton").onclick=async()=>{
  const ref=activeCallRef;
+ try{
+  if(ref){
+   const snap=await getDoc(ref);
+   const data=snap.exists()?snap.data():{};
+   const started=timestampMs(data.callStartedAt||data.answeredAt);
+   const duration=started?Math.max(0,Math.floor((Date.now()-started)/1000)):0;
+   await updateDoc(ref,{status:"ended",endedAt:serverTimestamp(),endedBy:currentUser?.uid||null,durationSeconds:duration});
+  }
+ }catch(e){console.warn("Could not update call end:",e);showMessage("کال ختم کرنے کی اطلاع دوسری طرف نہیں پہنچ سکی۔ انٹرنیٹ چیک کریں۔",true);}
  resetCallUI();
- try{if(ref){const snap=await getDoc(ref);const started=snap.exists()?timestampMs(snap.data().callStartedAt):0;await updateDoc(ref,{status:"ended",endedAt:serverTimestamp(),durationSeconds:started?Math.max(0,Math.floor((Date.now()-started)/1000)):0});}}
- catch(e){console.warn("Could not update call end:",e);}
 };
 $("muteButton").onclick=()=>{
  if(!localStream)return;
@@ -1688,6 +1762,7 @@ $("logoutButton").onclick=async()=>{
  if(!confirm("Reset this demo account? Your old profile and chats will remain saved."))return;
  try{
   if(messageListener)messageListener();
+  if(chatCallHistoryListener)chatCallHistoryListener();
   if(chatListener)chatListener();
   if(incomingListener)incomingListener();
   callHistoryListeners.forEach(stop=>stop());callHistoryListeners=[];callHistoryRows=[];
